@@ -1,0 +1,156 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' blob: data: https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+        }
+      ]
+    },
+    {
+      "source": "/(og-image\\.png|favicon\\.svg|apple-touch-icon\\.png|icon-192\\.png|icon-512\\.png|site\\.webmanifest)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/(robots\\.txt|sitemap\\.xml)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/((?!assets/).*\\.wasm)",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/wasm"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*\\.wasm)",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/wasm"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/image-crop-studio",
+      "destination": "/image-cropper",
+      "permanent": true
+    },
+    {
+      "source": "/image-metadata",
+      "destination": "/image-metadata-inspector",
+      "permanent": true
+    },
+    {
+      "source": "/image-dpi",
+      "destination": "/image-dpi-checker",
+      "permanent": true
+    },
+    {
+      "source": "/color-palette",
+      "destination": "/color-palette-extractor",
+      "permanent": true
+    },
+    {
+      "source": "/contact-sheet",
+      "destination": "/contact-sheet-generator",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-merge-split",
+      "destination": "/pdf-merge",
+      "permanent": true
+    },
+    {
+      "source": "/document-scanner",
+      "destination": "/image-to-pdf",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-page-numbers",
+      "destination": "/pdf-page-numbering",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-protect-unlock",
+      "destination": "/pdf-protect",
+      "permanent": true
+    },
+    {
+      "source": "/ocr-image-pdf-to-text",
+      "destination": "/pdf-ocr",
+      "permanent": true
+    },
+    {
+      "source": "/digital-signature",
+      "destination": "/pdf-signature",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-metadata",
+      "destination": "/pdf-metadata-editor",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-booklet",
+      "destination": "/pdf-booklet-maker",
+      "permanent": true
+    },
+    {
+      "source": "/meeting-minutes",
+      "destination": "/meeting-minutes-maker",
+      "permanent": true
+    }
+  ]
+}

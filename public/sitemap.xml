@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <!-- Production domain not configured (SITE_URL unset). Production sitemap URLs are omitted until SITE_URL=https://yourdomain.com is provided at build time. -->
+</urlset>

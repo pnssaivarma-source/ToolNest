@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.prerender-ssr/
+playwright-report/
+test-results/
+.vercel/
+.env
+.env.local
+.env.*
+!.env.example
+*.log
+debug.log
+*.pem
+*.key
+.dev.vars
+
+# Never commit downloaded AI models, WASM weights, or OCR language packs
+*.onnx
+*.traineddata
+*.traineddata.gz
+/models/
+/tessdata/
