@@ -31,6 +31,7 @@ import {
   trackToolOpened,
 } from './analytics/analyticsTracker';
 import { CookiePreferencesDialog } from './components/CookieConsentBanner';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout, type ActiveStudioNav } from './components/Layout';
 import { SeoHead } from './components/SeoHead';
 import { StaggerGroup, StaggerItem } from './components/StaggerReveal';
@@ -1012,7 +1013,8 @@ export function App() {
         mobileMenuOpen={mobileMenuOpen}
         onSetMobileMenuOpen={setMobileMenuOpen}
       >
-        <Routes>
+        <ErrorBoundary resetKey={`${location.pathname}${location.hash}`}>
+          <Routes>
           <Route
             path="/"
             element={
@@ -1133,7 +1135,8 @@ export function App() {
               </Suspense>
             }
           />
-        </Routes>
+          </Routes>
+        </ErrorBoundary>
       </Layout>
       <CookiePreferencesDialog />
     </ConsentProvider>

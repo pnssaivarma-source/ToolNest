@@ -122,4 +122,22 @@ describe('hosting-config single source of truth & security headers', () => {
     expect(result.csp).not.toContain('private-should-never-reach-client');
     expect(result.hasInternalSecretInEnv).toBe(false);
   });
+
+  it('allows configured Umami/Plausible analytics origins and ignores legacy Google Analytics IDs', () => {
+    const gaIgnored = buildSecurityHeaders(
+      { VITE_GA_MEASUREMENT_ID: 'G-LEGACY1234' },
+      { isProductionHttps: false },
+    )['Content-Security-Policy'];
+    expect(gaIgnored).not.toContain('googletagmanager.com');
+    expect(gaIgnored).not.toContain('google-analytics.com');
+
+    const umamiCsp = buildSecurityHeaders(
+      {
+        VITE_ANALYTICS_PROVIDER: 'umami',
+        VITE_UMAMI_SCRIPT_URL: 'https://analytics.toolnest.example/script.js',
+      },
+      { isProductionHttps: false },
+    )['Content-Security-Policy'];
+    expect(umamiCsp).toContain('https://analytics.toolnest.example');
+  });
 });

@@ -47,9 +47,6 @@ export function resolveVerifiedAnalyticsOrigins(env = process.env) {
   } else if (provider === 'plausible') {
     const origin = parseOrigin(env.VITE_PLAUSIBLE_SCRIPT_URL);
     if (origin) origins.add(origin);
-  } else if (String(env.VITE_GA_MEASUREMENT_ID || '').trim()) {
-    origins.add('https://www.googletagmanager.com');
-    origins.add('https://www.google-analytics.com');
   }
   return Array.from(origins);
 }

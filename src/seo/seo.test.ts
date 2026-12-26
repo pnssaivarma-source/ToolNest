@@ -3,6 +3,7 @@ import {
   buildRobotsTxt,
   buildSitemapXml,
   normalizeSiteUrl,
+  validateProductionEnv,
   validateSitemapXml,
 } from '../../scripts/generate-seo-files.mjs';
 import { injectPrerenderedDocument } from '../../scripts/prerender.mjs';
@@ -181,5 +182,36 @@ describe('SEO Route Catalog, Metadata & Generator', () => {
       expect(injected).toContain(`<meta property="og:image" content="https://toolnest.example/og-image.png" />`);
       expect(injected).toContain(`<meta name="twitter:image" content="https://toolnest.example/og-image.png" />`);
     }
+  });
+
+  it('validates required production environment variables without inventing defaults', () => {
+    const empty = validateProductionEnv({});
+    expect(empty.ok).toBe(false);
+    expect(empty.missing).toContain('SITE_URL / VITE_SITE_URL');
+    expect(empty.missing).toContain('VITE_CONTACT_EMAIL');
+
+    const badEmail = validateProductionEnv({
+      SITE_URL: 'https://toolnest.example',
+      VITE_SITE_URL: 'https://toolnest.example',
+      VITE_CONTACT_EMAIL: 'not-an-email',
+    });
+    expect(badEmail.ok).toBe(false);
+    expect(badEmail.errors.some((e) => e.includes('VITE_CONTACT_EMAIL'))).toBe(true);
+
+    const mismatched = validateProductionEnv({
+      SITE_URL: 'https://one.example',
+      VITE_SITE_URL: 'https://two.example',
+      VITE_CONTACT_EMAIL: 'support@toolnest.example',
+    });
+    expect(mismatched.ok).toBe(false);
+    expect(mismatched.errors.some((e) => e.includes('match'))).toBe(true);
+
+    const valid = validateProductionEnv({
+      SITE_URL: 'https://toolnest.example',
+      VITE_SITE_URL: 'https://toolnest.example',
+      VITE_CONTACT_EMAIL: 'support@toolnest.example',
+    });
+    expect(valid.ok).toBe(true);
+    expect(valid.siteUrl).toBe('https://toolnest.example');
   });
 });

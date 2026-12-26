@@ -186,9 +186,11 @@ export function validateInvoiceData(
   return { ok: true };
 }
 
-export function createDefaultInvoiceData(): InvoiceData {
-  const today = new Date().toISOString().slice(0, 10);
-  const due = new Date(Date.now() + 14 * 86400 * 1000).toISOString().slice(0, 10);
+export function createDefaultInvoiceData(useCurrentDates = true): InvoiceData {
+  const today = useCurrentDates ? new Date().toISOString().slice(0, 10) : '';
+  const due = useCurrentDates
+    ? new Date(Date.now() + 14 * 86400 * 1000).toISOString().slice(0, 10)
+    : '';
   return {
     businessName: '',
     businessAddress: '',

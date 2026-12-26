@@ -113,10 +113,15 @@ export function PdfDocumentOpsPanel({ operationId }: PdfDocumentOpsPanelProps) {
   });
 
   useEffect(() => {
+    setPdf(null);
+    setPreviewThumbUrls([]);
+    setFormFields([]);
+    setFlatStamps([]);
     setOutputBlob(null);
     setOutputFilename('');
     setOutputSummary('');
     setFinalPreviewUrl(null);
+    setIsValidatingFile(false);
     setError(null);
     setProgress(null);
     setStatusMessage('');
@@ -143,6 +148,7 @@ export function PdfDocumentOpsPanel({ operationId }: PdfDocumentOpsPanelProps) {
     setOutputBlob(null);
     setOutputSummary('');
     setFinalPreviewUrl(null);
+    setPreviewThumbUrls([]);
     setIsValidatingFile(true);
     setStatusMessage('Validating PDF structure locally...');
 
@@ -383,7 +389,7 @@ export function PdfDocumentOpsPanel({ operationId }: PdfDocumentOpsPanelProps) {
 
       {pdf && (
         <div className="panel-card" style={{ marginTop: '14px' }}>
-          <div className="section-toolbar">
+          <div className="section-toolbar" style={{ marginBottom: 0 }}>
             <div>
               <strong>{pdf.file.name}</strong>
               <div className="field-sub">
@@ -391,25 +397,6 @@ export function PdfDocumentOpsPanel({ operationId }: PdfDocumentOpsPanelProps) {
               </div>
             </div>
           </div>
-          {previewThumbUrls.length > 0 && (
-            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-              {previewThumbUrls.map((url, idx) => (
-                <div key={idx} style={{ textAlign: 'center' }}>
-                  <img
-                    src={url}
-                    alt={`Page ${idx + 1} preview`}
-                    style={{
-                      width: '96px',
-                      border: '1px solid var(--border-color)',
-                      borderRadius: '6px',
-                      background: '#fff',
-                    }}
-                  />
-                  <div className="field-sub">Page {idx + 1}</div>
-                </div>
-              ))}
-            </div>
-          )}
         </div>
       )}
 
@@ -1088,6 +1075,31 @@ export function PdfDocumentOpsPanel({ operationId }: PdfDocumentOpsPanelProps) {
       )}
 
       {error && <ErrorBanner message={error} onDismiss={() => setError(null)} />}
+
+      {pdf && previewThumbUrls.length > 0 && (
+        <div className="panel-card" style={{ marginTop: '16px' }} data-testid={`pdf-op-previews-${operationId}`}>
+          <div className="field-label" style={{ marginBottom: '10px' }}>
+            Source Page Previews
+          </div>
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+            {previewThumbUrls.map((url, idx) => (
+              <div key={idx} style={{ textAlign: 'center' }}>
+                <img
+                  src={url}
+                  alt={`Page ${idx + 1} preview`}
+                  style={{
+                    width: '96px',
+                    border: '1px solid var(--border-color)',
+                    borderRadius: '6px',
+                    background: '#fff',
+                  }}
+                />
+                <div className="field-sub">Page {idx + 1}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {outputBlob && (
         <div className="panel-card" style={{ marginTop: '18px' }} data-testid={`pdf-op-output-${operationId}`}>

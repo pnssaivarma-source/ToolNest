@@ -294,7 +294,13 @@ export function convertCsvToJson(
     const obj: Record<string, unknown> = {};
     for (let c = 0; c < headers.length; c++) {
       const cell = row[c] ?? '';
-      obj[headers[c]] = inferTypes ? inferCellValue(cell) : cell;
+      const val = inferTypes ? inferCellValue(cell) : cell;
+      Object.defineProperty(obj, headers[c], {
+        value: val,
+        enumerable: true,
+        writable: true,
+        configurable: true,
+      });
     }
     records.push(obj);
   }

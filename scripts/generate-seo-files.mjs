@@ -150,11 +150,67 @@ export function resolveDeploymentSiteUrl(env) {
   return '';
 }
 
+/**
+ * Validates required production deployment configuration without inventing placeholder domains or emails.
+ * @param {Record<string, string | undefined>} [env]
+ */
+export function validateProductionEnv(env) {
+  const effectiveEnv =
+    env ?? {
+      ...loadDotEnvFiles(),
+      ...process.env,
+    };
+  /** @type {string[]} */
+  const missing = [];
+  /** @type {string[]} */
+  const errors = [];
+
+  const siteUrl = resolveDeploymentSiteUrl(effectiveEnv);
+  if (!siteUrl) {
+    missing.push('SITE_URL / VITE_SITE_URL');
+  } else if (
+    effectiveEnv.SITE_URL &&
+    effectiveEnv.VITE_SITE_URL &&
+    normalizeSiteUrl(effectiveEnv.SITE_URL) !== normalizeSiteUrl(effectiveEnv.VITE_SITE_URL)
+  ) {
+    errors.push('SITE_URL and VITE_SITE_URL must match when both are configured.');
+  }
+
+  const contactEmail = String(effectiveEnv.VITE_CONTACT_EMAIL || '').trim();
+  if (!contactEmail) {
+    missing.push('VITE_CONTACT_EMAIL');
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) {
+    errors.push('VITE_CONTACT_EMAIL must be a valid email address.');
+  }
+
+  return {
+    ok: missing.length === 0 && errors.length === 0,
+    missing,
+    errors,
+    siteUrl,
+  };
+}
+
 export async function runGenerator() {
+  const effectiveEnv = {
+    ...loadDotEnvFiles(),
+    ...process.env,
+  };
+  if (String(effectiveEnv.REQUIRE_PRODUCTION_ENV || '').toLowerCase() === 'true') {
+    const check = validateProductionEnv(effectiveEnv);
+    if (!check.ok) {
+      const details = [
+        ...(check.missing.length > 0 ? [`Missing: ${check.missing.join(', ')}`] : []),
+        ...check.errors,
+      ].join('; ');
+      throw new Error(`Production environment validation failed (${details}).`);
+    }
+  }
+
   const rawManifest = await readFile(MANIFEST_PATH, 'utf8');
   const parsed = JSON.parse(rawManifest);
   const routes = Array.isArray(parsed.routes) ? parsed.routes : [];
-  const normalizedSiteUrl = resolveDeploymentSiteUrl();
+  const normalizedSiteUrl = resolveDeploymentSiteUrl(effectiveEnv);
 
   const sitemapXml = buildSitemapXml(routes, normalizedSiteUrl);
   if (normalizedSiteUrl) {

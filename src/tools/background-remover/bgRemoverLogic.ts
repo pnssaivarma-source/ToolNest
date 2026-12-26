@@ -1,5 +1,6 @@
 import type * as OrtTypes from 'onnxruntime-web';
 import { MODEL_STORAGE_CONFIG } from '../../config/modelStorageConfig';
+import { fetchWithTimeout } from '../../utils/fetchWithTimeout';
 import {
   evictCachedBinaryAsset,
   readCachedBinaryAsset,
@@ -114,8 +115,14 @@ async function fetchFromSingleOrigin(
     if (signal?.aborted) {
       throw new Error('Background removal was cancelled.');
     }
+    let cleanup: (() => void) | undefined;
     try {
-      const response = await fetch(modelUrl, { signal });
+      const fetched = await fetchWithTimeout(modelUrl, {
+        signal,
+        timeoutMessage: `Segmentation model download from ${sourceLabel} timed out. Your photo stays in your browser; please check your connection and retry.`,
+      });
+      cleanup = fetched.cleanup;
+      const response = fetched.response;
       if (!response.ok) {
         throw new Error(
           `Segmentation model download failed (HTTP ${response.status} from ${sourceLabel}).`,
@@ -139,6 +146,8 @@ async function fetchFromSingleOrigin(
         onStatus?.('Model download interrupted. Retrying once...', 12);
         await new Promise((r) => setTimeout(r, 400));
       }
+    } finally {
+      cleanup?.();
     }
   }
 

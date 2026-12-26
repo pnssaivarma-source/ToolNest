@@ -94,20 +94,24 @@ export async function compressPdfDocument(
         background: '#ffffff',
       });
 
-      const jpegBlob = await new Promise<Blob>((resolve, reject) => {
-        rendered.canvas.toBlob(
-          (blob) => {
-            if (!blob || blob.size === 0) {
-              reject(new Error(`Failed to compress page ${pageNum}.`));
-              return;
-            }
-            resolve(blob);
-          },
-          'image/jpeg',
-          q,
-        );
-      });
-      releaseCanvasMemory(rendered.canvas);
+      let jpegBlob: Blob;
+      try {
+        jpegBlob = await new Promise<Blob>((resolve, reject) => {
+          rendered.canvas.toBlob(
+            (blob) => {
+              if (!blob || blob.size === 0) {
+                reject(new Error(`Failed to compress page ${pageNum}.`));
+                return;
+              }
+              resolve(blob);
+            },
+            'image/jpeg',
+            q,
+          );
+        });
+      } finally {
+        releaseCanvasMemory(rendered.canvas);
+      }
 
       const jpgBytes = new Uint8Array(await readBlobAsArrayBuffer(jpegBlob));
       const embedded = await targetDoc.embedJpg(jpgBytes);

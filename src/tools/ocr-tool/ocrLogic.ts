@@ -1,5 +1,6 @@
 import type { Worker } from 'tesseract.js';
 import { MODEL_STORAGE_CONFIG } from '../../config/modelStorageConfig';
+import { fetchWithTimeout } from '../../utils/fetchWithTimeout';
 import {
   readCachedBinaryAsset,
   validateBinaryModelBytes,
@@ -421,9 +422,15 @@ async function fetchVerifiedTesseractLangBytes(
     if (signal?.aborted) {
       throw new Error('OCR processing was cancelled.');
     }
+    let cleanup: (() => void) | undefined;
     try {
       onStatus?.(`Downloading ${langCode} OCR language pack from ${candidate.label}...`, 8);
-      const res = await fetch(candidate.url, { signal });
+      const fetched = await fetchWithTimeout(candidate.url, {
+        signal,
+        timeoutMessage: `OCR language pack download from ${candidate.label} timed out. Your file stays in your browser; please check your connection and retry.`,
+      });
+      cleanup = fetched.cleanup;
+      const res = fetched.response;
       if (!res.ok) {
         throw new Error(`HTTP ${res.status} from ${candidate.label}`);
       }
@@ -450,6 +457,8 @@ async function fetchVerifiedTesseractLangBytes(
       if (i < candidates.length - 1) {
         onStatus?.(`Primary OCR CDN unavailable; trying mirror for ${langCode}...`, 10);
       }
+    } finally {
+      cleanup?.();
     }
   }
 

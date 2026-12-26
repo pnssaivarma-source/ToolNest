@@ -179,8 +179,8 @@ export function CookiePreferencesDialog() {
               Helps measure aggregate page visits and tool success/error rates using{' '}
               <code>toolId</code> and category metadata only—never uploaded filenames or document
               contents.{' '}
-              {SITE_CONFIG.analyticsProvider !== 'none' || SITE_CONFIG.gaMeasurementId
-                ? `Configured provider (${SITE_CONFIG.analyticsProvider !== 'none' ? SITE_CONFIG.analyticsProvider : 'legacy'}) only loads when Analytics consent is enabled.`
+              {SITE_CONFIG.analyticsProvider !== 'none'
+                ? `Configured provider (${SITE_CONFIG.analyticsProvider}) only loads when Analytics consent is enabled.`
                 : 'No external analytics endpoint script is active unless configured at build time.'}
             </p>
           </label>

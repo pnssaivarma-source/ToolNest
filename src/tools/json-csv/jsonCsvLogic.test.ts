@@ -77,4 +77,17 @@ describe('convertCsvToJson', () => {
     expect(convertCsvToJson('a,b\n"unclosed,2').ok).toBe(false);
     expect(convertCsvToJson('a,b\n1,2,3').ok).toBe(false);
   });
+
+  it('preserves special CSV headers such as __proto__ and constructor as own JSON keys without prototype pollution', () => {
+    const csv = '__proto__,constructor,name\nevil,ctor,Alice';
+    const res = convertCsvToJson(csv, ',', false);
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.output).toContain('"__proto__": "evil"');
+      expect(res.output).toContain('"constructor": "ctor"');
+      const parsed = JSON.parse(res.output) as Array<Record<string, unknown>>;
+      expect(parsed[0].name).toBe('Alice');
+      expect(Object.getPrototypeOf(parsed[0])).toBe(Object.prototype);
+    }
+  });
 });

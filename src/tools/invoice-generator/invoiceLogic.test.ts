@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { readBlobAsArrayBuffer } from '../../utils/fileValidation';
 import {
   calculateInvoiceTotals,
+  createDefaultInvoiceData,
   createSampleInvoiceData,
   exportInvoiceToPdf,
   formatCurrencyForPdf,
@@ -60,5 +61,15 @@ describe('invoiceLogic', () => {
 
     const parsed = await PDFDocument.load(await readBlobAsArrayBuffer(res.blob));
     expect(parsed.getPageCount()).toBe(1);
+  });
+
+  it('produces deterministic empty dates during SSR prerender when useCurrentDates=false', () => {
+    const ssrSafe = createDefaultInvoiceData(false);
+    expect(ssrSafe.invoiceDate).toBe('');
+    expect(ssrSafe.dueDate).toBe('');
+
+    const runtime = createDefaultInvoiceData(true);
+    expect(runtime.invoiceDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(runtime.dueDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });

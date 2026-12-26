@@ -10,8 +10,6 @@ export interface SiteRuntimeConfig {
   umamiWebsiteId: string;
   plausibleScriptUrl: string;
   plausibleDomain: string;
-  /** Deprecated legacy fallback; privacy-first analytics defaults to Umami or Plausible. */
-  gaMeasurementId: string;
   /** Advertising remains disabled until AdSense & certified TCF v2.2 CMP are approved. */
   adsEnabled: false;
   adsenseClientId: string;
@@ -56,7 +54,6 @@ export const SITE_CONFIG: SiteRuntimeConfig = {
   umamiWebsiteId,
   plausibleScriptUrl,
   plausibleDomain,
-  gaMeasurementId: readEnv('VITE_GA_MEASUREMENT_ID'),
   adsEnabled: false,
   adsenseClientId: readEnv('VITE_ADSENSE_CLIENT_ID'),
   internalDashboardEnabled: readEnv('VITE_INTERNAL_DASHBOARD_ENABLED') === 'true',

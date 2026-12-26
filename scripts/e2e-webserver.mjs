@@ -21,14 +21,22 @@ const server = await preview({
   },
 });
 
+if ('keepAliveTimeout' in server.httpServer) {
+  server.httpServer.keepAliveTimeout = 200;
+}
 server.printUrls();
 
 const shutdown = () => {
+  const httpServer = server.httpServer;
+  if ('closeAllConnections' in httpServer && typeof httpServer.closeAllConnections === 'function') {
+    httpServer.closeAllConnections();
+  }
   void server.close().finally(() => process.exit(0));
-  setTimeout(() => process.exit(0), 500).unref();
+  setTimeout(() => process.exit(0), 250).unref();
 };
 
 process.on('SIGINT', shutdown);
 process.on('SIGBREAK', shutdown);
 process.on('SIGTERM', shutdown);
 process.on('SIGHUP', shutdown);
+process.on('disconnect', shutdown);

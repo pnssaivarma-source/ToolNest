@@ -73,25 +73,6 @@ if (SITE_CONFIG.analyticsProvider === 'umami') {
     },
     onDeactivate: clearAnalyticsRuntimeData,
   });
-} else if (SITE_CONFIG.gaMeasurementId) {
-  const gaId = SITE_CONFIG.gaMeasurementId;
-  registeredScripts.set('toolnest-ga4', {
-    id: 'toolnest-ga4',
-    category: 'analytics',
-    src: `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`,
-    async: true,
-    onDeactivate: () => {
-      clearAnalyticsRuntimeData();
-      if (typeof window !== 'undefined') {
-        (window as unknown as Record<string, unknown>)[`ga-disable-${gaId}`] = true;
-      }
-    },
-    onActivate: () => {
-      if (typeof window !== 'undefined') {
-        (window as unknown as Record<string, unknown>)[`ga-disable-${gaId}`] = false;
-      }
-    },
-  });
 }
 
 export function registerManagedOptionalScript(spec: ManagedOptionalScript): void {

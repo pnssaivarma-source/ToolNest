@@ -41,7 +41,7 @@ interface InvoicePdfOutput {
 }
 
 export function InvoiceGenerator() {
-  const [data, setData] = useState<InvoiceData>(() => createDefaultInvoiceData());
+  const [data, setData] = useState<InvoiceData>(() => createDefaultInvoiceData(false));
   const [template, setTemplate] = useState<InvoiceTemplateId>('clean-modern');
   const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
   const [logoPngBytes, setLogoPngBytes] = useState<Uint8Array | null>(null);
@@ -58,6 +58,16 @@ export function InvoiceGenerator() {
   const logoUrlRef = useRef<string | null>(null);
 
   useEffect(() => {
+    const { invoiceDate, dueDate } = createDefaultInvoiceData(true);
+    setData((prev) =>
+      prev.invoiceDate && prev.dueDate
+        ? prev
+        : {
+            ...prev,
+            invoiceDate: prev.invoiceDate || invoiceDate,
+            dueDate: prev.dueDate || dueDate,
+          },
+    );
     return () => {
       if (logoUrlRef.current) {
         URL.revokeObjectURL(logoUrlRef.current);
