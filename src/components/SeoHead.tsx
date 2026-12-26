@@ -10,6 +10,8 @@ export interface SeoHeadProps {
   schemaName?: string;
   robots?: string;
   ogType?: 'website' | 'article';
+  ogTitle?: string;
+  ogDescription?: string;
   ogImagePath?: string;
 }
 
@@ -56,12 +58,16 @@ export function SeoHead({
   schemaName,
   robots = 'index, follow',
   ogType = 'website',
+  ogTitle,
+  ogDescription,
   ogImagePath = '/og-image.png',
 }: SeoHeadProps) {
   useEffect(() => {
     const origin = resolveConfiguredOrigin();
     const fullCanonical = origin ? `${origin}${canonicalPath}` : canonicalPath;
     const fullImage = origin ? `${origin}${ogImagePath}` : ogImagePath;
+    const resolvedOgTitle = ogTitle ?? title;
+    const resolvedOgDescription = ogDescription ?? description;
 
     document.title = title;
     upsertMeta('name', 'description', description);
@@ -70,8 +76,8 @@ export function SeoHead({
 
     upsertMeta('property', 'og:site_name', 'ToolNest');
     upsertMeta('property', 'og:type', ogType);
-    upsertMeta('property', 'og:title', title);
-    upsertMeta('property', 'og:description', description);
+    upsertMeta('property', 'og:title', resolvedOgTitle);
+    upsertMeta('property', 'og:description', resolvedOgDescription);
     upsertMeta('property', 'og:url', fullCanonical);
     upsertMeta('property', 'og:image', fullImage);
     upsertMeta('property', 'og:image:type', 'image/png');
@@ -79,8 +85,8 @@ export function SeoHead({
     upsertMeta('property', 'og:image:height', '630');
 
     upsertMeta('name', 'twitter:card', 'summary_large_image');
-    upsertMeta('name', 'twitter:title', title);
-    upsertMeta('name', 'twitter:description', description);
+    upsertMeta('name', 'twitter:title', resolvedOgTitle);
+    upsertMeta('name', 'twitter:description', resolvedOgDescription);
     upsertMeta('name', 'twitter:image', fullImage);
 
     const existingLd = document.head.querySelector('script[data-seo-ld="true"]');
@@ -106,7 +112,7 @@ export function SeoHead({
       origin,
     );
     upsertJsonLd(ld);
-  }, [title, description, canonicalPath, schemaName, robots, ogType, ogImagePath]);
+  }, [title, description, canonicalPath, schemaName, robots, ogType, ogTitle, ogDescription, ogImagePath]);
 
   return null;
 }

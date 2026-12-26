@@ -5,6 +5,8 @@ export const HOME_SEO = {
   metaTitle: 'ToolNest — Free Online Image, PDF, Document & Developer Studios',
   metaDescription:
     'Process images, PDFs, Word documents, data formats, and calculations directly in your browser. Fast, accurate, privacy-first utilities on ToolNest.',
+  ogTitle: 'ToolNest - Free Online Tools',
+  ogDescription: 'Free tools for images, PDFs, documents and more.',
 };
 
 export const NOT_FOUND_SEO = {

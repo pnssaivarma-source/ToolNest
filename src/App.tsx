@@ -25,11 +25,13 @@ import {
   useLocation,
   useNavigate,
 } from 'react-router-dom';
+import { Analytics } from '@vercel/analytics/react';
 import {
   resolveCurrentAnalyticsToolContext,
   trackPageView,
   trackToolOpened,
 } from './analytics/analyticsTracker';
+import { sanitizeVercelAnalyticsEvent } from './analytics/privacyFilter';
 import { CookiePreferencesDialog } from './components/CookieConsentBanner';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout, type ActiveStudioNav } from './components/Layout';
@@ -258,6 +260,8 @@ function DirectoryHome({
       <SeoHead
         title={HOME_SEO.metaTitle}
         description={HOME_SEO.metaDescription}
+        ogTitle={HOME_SEO.ogTitle}
+        ogDescription={HOME_SEO.ogDescription}
         canonicalPath="/"
       />
 
@@ -1001,6 +1005,7 @@ export function App() {
   return (
     <ConsentProvider>
       <AnalyticsRouteObserver />
+      <Analytics beforeSend={sanitizeVercelAnalyticsEvent} />
       <Layout
         tools={PUBLISHED_TOOLS}
         activeToolId={activeToolId}

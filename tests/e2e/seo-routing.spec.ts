@@ -67,11 +67,26 @@ test.describe('Technical SEO, Real URL Routing, 404 & Sitemap/Robots E2E', () =>
       rawDescriptions.add(descMatch![1]);
 
       const ogTitleMatch = html.match(/<meta property="og:title" content="([^"]+)"/i);
-      expect(ogTitleMatch?.[1], `${route.path} og:title mismatch`).toBe(titleMatch![1]);
+      const expectedOgTitle =
+        route.path === '/' ? 'ToolNest - Free Online Tools' : titleMatch![1];
+      expect(ogTitleMatch?.[1], `${route.path} og:title mismatch`).toBe(expectedOgTitle);
+      if (route.path === '/') {
+        expect(html).toContain(
+          '<meta property="og:description" content="Free tools for images, PDFs, documents and more."',
+        );
+        expect(html).toContain('<meta name="twitter:title" content="ToolNest - Free Online Tools"');
+        expect(html).toContain(
+          '<meta name="twitter:description" content="Free tools for images, PDFs, documents and more."',
+        );
+      }
+      expect(html, `${route.path} unexpected SVG og image`).not.toContain('og-image.svg');
+      expect(html, `${route.path} missing og:type`).toContain('<meta property="og:type" content="website"');
       expect(html, `${route.path} missing png og:image`).toContain('og-image.png"');
       expect(html, `${route.path} missing og:image:type`).toContain('<meta property="og:image:type" content="image/png"');
       expect(html, `${route.path} missing og:image:width`).toContain('<meta property="og:image:width" content="1200"');
       expect(html, `${route.path} missing og:image:height`).toContain('<meta property="og:image:height" content="630"');
+      expect(html, `${route.path} missing twitter:card`).toContain('<meta name="twitter:card" content="summary_large_image"');
+      expect(html, `${route.path} missing twitter:image`).toContain('<meta name="twitter:image"');
       expect(html, `${route.path} missing robots meta`).toContain('<meta name="robots" content="index, follow"');
 
       // Spot-check tool/category heading in raw prerendered HTML
@@ -161,13 +176,26 @@ test.describe('Technical SEO, Real URL Routing, 404 & Sitemap/Robots E2E', () =>
     const notFoundRobots = await page.locator('meta[name="robots"]').getAttribute('content');
     expect(notFoundRobots).toBe('noindex, nofollow');
 
-    // Verify /og-image.png exists as a 1200x630 PNG image
+    // Verify /og-image.png exists as a 1200x630 PNG image and homepage hydrated social metadata has no duplicates
     const ogRes = await request.get('/og-image.png');
     expect(ogRes.status()).toBe(200);
     expect(ogRes.headers()['content-type']).toContain('image/png');
     const ogBuf = await ogRes.body();
     expect(ogBuf.readUInt32BE(16)).toBe(1200);
     expect(ogBuf.readUInt32BE(20)).toBe(630);
+
+    await page.goto('/');
+    await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);
+    await expect(page.locator('meta[property="og:description"]')).toHaveCount(1);
+    await expect(page.locator('meta[property="og:image"]')).toHaveCount(1);
+    await expect(page.locator('meta[name="twitter:card"]')).toHaveCount(1);
+    await expect(page.locator('meta[name="twitter:title"]')).toHaveCount(1);
+    await expect(page.locator('meta[name="twitter:description"]')).toHaveCount(1);
+    await expect(page.locator('meta[name="twitter:image"]')).toHaveCount(1);
+    expect(await page.locator('meta[property="og:title"]').getAttribute('content')).toBe('ToolNest - Free Online Tools');
+    expect(await page.locator('meta[property="og:description"]').getAttribute('content')).toBe('Free tools for images, PDFs, documents and more.');
+    expect(await page.locator('meta[property="og:image"]').getAttribute('content')).toMatch(/^https?:\/\/.+\/og-image\.png$/);
+    expect(await page.locator('meta[name="twitter:image"]').getAttribute('content')).toMatch(/^https?:\/\/.+\/og-image\.png$/);
 
     // 5. Legacy hash redirects cleanly to real URL
     await page.goto('/#tool=pdf-to-image');

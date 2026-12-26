@@ -201,3 +201,31 @@ export function sanitizeAnalyticsProps(
 
   return clean;
 }
+
+export interface VercelAnalyticsEvent {
+  type: 'pageview' | 'event';
+  url: string;
+}
+
+/**
+ * Strips query parameters and hash fragments from Vercel Web Analytics URLs
+ * and excludes internal telemetry routes to preserve privacy-first tracking.
+ */
+export function sanitizeVercelAnalyticsEvent<T extends VercelAnalyticsEvent>(event: T): T | null {
+  try {
+    const parsed = new URL(event.url, 'https://toolnest.local');
+    const cleanPath = sanitizeAnalyticsPath(parsed.pathname);
+    if (cleanPath.startsWith('/__internal')) {
+      return null;
+    }
+    parsed.pathname = cleanPath;
+    parsed.search = '';
+    parsed.hash = '';
+    return {
+      ...event,
+      url: parsed.toString(),
+    };
+  } catch {
+    return event;
+  }
+}

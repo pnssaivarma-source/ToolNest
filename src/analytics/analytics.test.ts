@@ -1,4 +1,9 @@
+import { createElement } from 'react';
+import { render } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
+import { MemoryRouter, StaticRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import App from '../App';
 import {
   clearStoredConsent,
   saveStoredConsent,
@@ -21,6 +26,7 @@ import {
   extractSafeOutputFormat,
   sanitizeAnalyticsPath,
   sanitizeAnalyticsProps,
+  sanitizeVercelAnalyticsEvent,
 } from './privacyFilter';
 import {
   clearLocalTelemetryStore,
@@ -176,5 +182,68 @@ describe('Phase 4 Privacy Analytics, Consent Gating & Internal Reporting Store',
     expect(empty.topOpenedTools).toEqual([]);
     expect(empty.topDownloadedTools).toEqual([]);
     expect(empty.commonErrors).toEqual([]);
+  });
+
+  it('sanitizes Vercel Web Analytics URLs by stripping query strings and hashes and dropping internal routes', () => {
+    expect(
+      sanitizeVercelAnalyticsEvent({
+        type: 'pageview',
+        url: 'https://toolnest-gray-two.vercel.app/pdf-merge?token=secret&file=tax.pdf#preview',
+      }),
+    ).toEqual({
+      type: 'pageview',
+      url: 'https://toolnest-gray-two.vercel.app/pdf-merge',
+    });
+
+    expect(
+      sanitizeVercelAnalyticsEvent({
+        type: 'pageview',
+        url: 'https://toolnest-gray-two.vercel.app/?utm_source=test',
+      }),
+    ).toEqual({
+      type: 'pageview',
+      url: 'https://toolnest-gray-two.vercel.app/',
+    });
+
+    expect(
+      sanitizeVercelAnalyticsEvent({
+        type: 'pageview',
+        url: 'https://toolnest-gray-two.vercel.app/__internal/analytics',
+      }),
+    ).toBeNull();
+  });
+
+  it('mounts a single official Vercel Web Analytics component at top-level App across SSR and client navigation without Google Analytics', () => {
+    document.head
+      .querySelectorAll('script[data-sdkn^="@vercel/analytics"]')
+      .forEach((el) => el.remove());
+    delete window.va;
+    delete window.vaq;
+    delete window.vam;
+
+    const ssrHtml = renderToString(
+      createElement(StaticRouter, { location: '/pdf-merge' }, createElement(App)),
+    );
+    expect(ssrHtml).toContain('app-shell');
+
+    const { rerender } = render(
+      createElement(MemoryRouter, { initialEntries: ['/'] }, createElement(App)),
+    );
+
+    rerender(
+      createElement(MemoryRouter, { initialEntries: ['/pdf-merge'] }, createElement(App)),
+    );
+
+    const vercelScripts = document.head.querySelectorAll<HTMLScriptElement>(
+      'script[data-sdkn^="@vercel/analytics"]',
+    );
+    expect(vercelScripts).toHaveLength(1);
+    expect(vercelScripts[0].getAttribute('data-sdkn')).toBe('@vercel/analytics/react');
+    expect(vercelScripts[0].defer).toBe(true);
+    expect(document.head.innerHTML).not.toContain('googletagmanager.com');
+    expect(document.head.innerHTML).not.toContain('google-analytics.com');
+    expect(typeof window.va).toBe('function');
+    const queue = (window as unknown as { vaq?: [string, unknown?][] }).vaq;
+    expect(queue?.some(([cmd]) => cmd === 'beforeSend')).toBe(true);
   });
 });

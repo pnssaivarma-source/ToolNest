@@ -137,28 +137,30 @@ function escapeHtml(value) {
 }
 
 /**
- * @param {{ path: string, kind: string, name?: string, title: string, description: string, robots: string, ogType: string, ogImagePath: string }} meta
+ * @param {{ path: string, kind: string, name?: string, title: string, description: string, ogTitle?: string, ogDescription?: string, robots: string, ogType: string, ogImagePath: string }} meta
  * @param {string} siteUrl
  */
 export function buildPrerenderHeadTags(meta, siteUrl) {
   const origin = normalizeSiteUrl(siteUrl);
   const fullCanonical = origin ? `${origin}${meta.path === '/' ? '/' : meta.path}` : '';
   const fullOgImage = origin ? `${origin}${meta.ogImagePath}` : meta.ogImagePath;
+  const socialTitle = meta.ogTitle || meta.title;
+  const socialDescription = meta.ogDescription || meta.description;
 
   const lines = [
     `    <meta name="description" content="${escapeHtml(meta.description)}" />`,
     `    <meta name="robots" content="${escapeHtml(meta.robots)}" />`,
     `    <meta property="og:site_name" content="ToolNest" />`,
     `    <meta property="og:type" content="${escapeHtml(meta.ogType)}" />`,
-    `    <meta property="og:title" content="${escapeHtml(meta.title)}" />`,
-    `    <meta property="og:description" content="${escapeHtml(meta.description)}" />`,
+    `    <meta property="og:title" content="${escapeHtml(socialTitle)}" />`,
+    `    <meta property="og:description" content="${escapeHtml(socialDescription)}" />`,
     `    <meta property="og:image" content="${escapeHtml(fullOgImage)}" />`,
     `    <meta property="og:image:type" content="image/png" />`,
     `    <meta property="og:image:width" content="1200" />`,
     `    <meta property="og:image:height" content="630" />`,
     `    <meta name="twitter:card" content="summary_large_image" />`,
-    `    <meta name="twitter:title" content="${escapeHtml(meta.title)}" />`,
-    `    <meta name="twitter:description" content="${escapeHtml(meta.description)}" />`,
+    `    <meta name="twitter:title" content="${escapeHtml(socialTitle)}" />`,
+    `    <meta name="twitter:description" content="${escapeHtml(socialDescription)}" />`,
     `    <meta name="twitter:image" content="${escapeHtml(fullOgImage)}" />`,
   ];
 

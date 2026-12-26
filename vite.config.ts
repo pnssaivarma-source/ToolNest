@@ -24,6 +24,22 @@ function staticPrerender404Plugin(securityHeaders: Record<string, string>): Plug
           return;
         }
 
+        // Vercel Edge injects /_vercel/insights/* in deployed environments; serve local preview stubs cleanly.
+        if (normalized === '/_vercel/insights/script.js') {
+          for (const [key, value] of Object.entries(securityHeaders)) {
+            res.setHeader(key, value);
+          }
+          res.statusCode = 200;
+          res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+          res.end('/* Vercel Web Analytics local preview stub */\n');
+          return;
+        }
+        if (normalized.startsWith('/_vercel/insights/')) {
+          res.statusCode = 204;
+          res.end();
+          return;
+        }
+
         const distDir = path.resolve(process.cwd(), 'dist');
         if (normalized === '/') {
           next();

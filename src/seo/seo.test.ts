@@ -1,4 +1,9 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { createElement } from 'react';
+import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { SeoHead } from '../components/SeoHead';
 import {
   buildRobotsTxt,
   buildSitemapXml,
@@ -155,6 +160,18 @@ describe('SEO Route Catalog, Metadata & Generator', () => {
       siteUrl: 'https://toolnest.example/',
     });
     expect(homeInjected).toContain('"@type":"WebSite"');
+    expect(homeInjected).toContain('<meta property="og:type" content="website" />');
+    expect(homeInjected).toContain('<meta property="og:title" content="ToolNest - Free Online Tools" />');
+    expect(homeInjected).toContain(
+      '<meta property="og:description" content="Free tools for images, PDFs, documents and more." />',
+    );
+    expect(homeInjected).toContain('<meta property="og:image" content="https://toolnest.example/og-image.png" />');
+    expect(homeInjected).toContain('<meta name="twitter:card" content="summary_large_image" />');
+    expect(homeInjected).toContain('<meta name="twitter:title" content="ToolNest - Free Online Tools" />');
+    expect(homeInjected).toContain(
+      '<meta name="twitter:description" content="Free tools for images, PDFs, documents and more." />',
+    );
+    expect(homeInjected).toContain('<meta name="twitter:image" content="https://toolnest.example/og-image.png" />');
 
     const missingMeta = resolveRouteMetaForPath('/missing-page');
     expect(missingMeta.robots).toBe('noindex, nofollow');
@@ -177,11 +194,135 @@ describe('SEO Route Catalog, Metadata & Generator', () => {
         siteUrl: 'https://toolnest.example',
       });
       const expectedCanonical = `https://toolnest.example${entry.path === '/' ? '/' : entry.path}`;
+      const expectedSocialTitle = entry.path === '/' ? 'ToolNest - Free Online Tools' : routeMeta.title;
+      const expectedSocialDesc =
+        entry.path === '/'
+          ? 'Free tools for images, PDFs, documents and more.'
+          : routeMeta.description;
       expect(injected).toContain(`<link rel="canonical" href="${expectedCanonical}" />`);
       expect(injected).toContain(`<meta property="og:url" content="${expectedCanonical}" />`);
+      expect(injected).toContain(`<meta property="og:type" content="website" />`);
       expect(injected).toContain(`<meta property="og:image" content="https://toolnest.example/og-image.png" />`);
       expect(injected).toContain(`<meta name="twitter:image" content="https://toolnest.example/og-image.png" />`);
+      expect(injected).not.toContain('og-image.svg');
+
+      const doc = new DOMParser().parseFromString(injected, 'text/html');
+      expect(doc.head.querySelectorAll('meta[property="og:title"]')).toHaveLength(1);
+      expect(doc.head.querySelectorAll('meta[property="og:description"]')).toHaveLength(1);
+      expect(doc.head.querySelectorAll('meta[property="og:type"]')).toHaveLength(1);
+      expect(doc.head.querySelectorAll('meta[property="og:image"]')).toHaveLength(1);
+      expect(doc.head.querySelectorAll('meta[name="twitter:card"]')).toHaveLength(1);
+      expect(doc.head.querySelectorAll('meta[name="twitter:title"]')).toHaveLength(1);
+      expect(doc.head.querySelectorAll('meta[name="twitter:description"]')).toHaveLength(1);
+      expect(doc.head.querySelectorAll('meta[name="twitter:image"]')).toHaveLength(1);
+      expect(doc.head.querySelector('meta[property="og:title"]')?.getAttribute('content')).toBe(
+        expectedSocialTitle,
+      );
+      expect(doc.head.querySelector('meta[property="og:description"]')?.getAttribute('content')).toBe(
+        expectedSocialDesc,
+      );
+      expect(doc.head.querySelector('meta[name="twitter:title"]')?.getAttribute('content')).toBe(
+        expectedSocialTitle,
+      );
+      expect(doc.head.querySelector('meta[name="twitter:description"]')?.getAttribute('content')).toBe(
+        expectedSocialDesc,
+      );
     }
+  });
+
+  it('provides public/og-image.png with exact 1200x630 PNG dimensions and valid index.html social metadata', () => {
+    const ogPngPath = path.resolve(process.cwd(), 'public', 'og-image.png');
+    const pngBytes = readFileSync(ogPngPath);
+    expect(pngBytes.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+    expect(pngBytes.readUInt32BE(16)).toBe(1200);
+    expect(pngBytes.readUInt32BE(20)).toBe(630);
+
+    const indexHtml = readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8');
+    expect(indexHtml).not.toContain('og-image.svg');
+
+    const doc = new DOMParser().parseFromString(indexHtml, 'text/html');
+    expect(doc.head.querySelector('meta[property="og:type"]')?.getAttribute('content')).toBe('website');
+    expect(doc.head.querySelector('meta[property="og:title"]')?.getAttribute('content')).toBe(
+      'ToolNest - Free Online Tools',
+    );
+    expect(doc.head.querySelector('meta[property="og:description"]')?.getAttribute('content')).toBe(
+      'Free tools for images, PDFs, documents and more.',
+    );
+    expect(doc.head.querySelector('meta[property="og:image"]')?.getAttribute('content')).toBe('/og-image.png');
+    expect(doc.head.querySelector('meta[property="og:image:type"]')?.getAttribute('content')).toBe('image/png');
+    expect(doc.head.querySelector('meta[property="og:image:width"]')?.getAttribute('content')).toBe('1200');
+    expect(doc.head.querySelector('meta[property="og:image:height"]')?.getAttribute('content')).toBe('630');
+    expect(doc.head.querySelector('meta[name="twitter:card"]')?.getAttribute('content')).toBe(
+      'summary_large_image',
+    );
+    expect(doc.head.querySelector('meta[name="twitter:title"]')?.getAttribute('content')).toBe(
+      'ToolNest - Free Online Tools',
+    );
+    expect(doc.head.querySelector('meta[name="twitter:description"]')?.getAttribute('content')).toBe(
+      'Free tools for images, PDFs, documents and more.',
+    );
+    expect(doc.head.querySelector('meta[name="twitter:image"]')?.getAttribute('content')).toBe(
+      '/og-image.png',
+    );
+    expect(doc.head.querySelectorAll('meta[property="og:image"]')).toHaveLength(1);
+    expect(doc.head.querySelectorAll('meta[name="twitter:image"]')).toHaveLength(1);
+  });
+
+  it('updates document.head social metadata via SeoHead without duplicate meta tags across route changes', () => {
+    document.head.innerHTML = '';
+    const { rerender } = render(
+      createElement(SeoHead, {
+        title: HOME_SEO.metaTitle,
+        description: HOME_SEO.metaDescription,
+        ogTitle: HOME_SEO.ogTitle,
+        ogDescription: HOME_SEO.ogDescription,
+        canonicalPath: '/',
+      }),
+    );
+
+    const expectedOrigin = window.location.origin;
+    expect(document.head.querySelector('meta[property="og:title"]')?.getAttribute('content')).toBe(
+      'ToolNest - Free Online Tools',
+    );
+    expect(document.head.querySelector('meta[property="og:description"]')?.getAttribute('content')).toBe(
+      'Free tools for images, PDFs, documents and more.',
+    );
+    expect(document.head.querySelector('meta[property="og:type"]')?.getAttribute('content')).toBe('website');
+    expect(document.head.querySelector('meta[property="og:image"]')?.getAttribute('content')).toBe(
+      `${expectedOrigin}/og-image.png`,
+    );
+    expect(document.head.querySelector('meta[name="twitter:card"]')?.getAttribute('content')).toBe(
+      'summary_large_image',
+    );
+    expect(document.head.querySelector('meta[name="twitter:title"]')?.getAttribute('content')).toBe(
+      'ToolNest - Free Online Tools',
+    );
+    expect(document.head.querySelector('meta[name="twitter:description"]')?.getAttribute('content')).toBe(
+      'Free tools for images, PDFs, documents and more.',
+    );
+    expect(document.head.querySelector('meta[name="twitter:image"]')?.getAttribute('content')).toBe(
+      `${expectedOrigin}/og-image.png`,
+    );
+
+    const pdfMeta = resolveRouteMetaForPath('/pdf-merge');
+    rerender(
+      createElement(SeoHead, {
+        title: pdfMeta.title,
+        description: pdfMeta.description,
+        canonicalPath: pdfMeta.path,
+      }),
+    );
+
+    expect(document.head.querySelectorAll('meta[property="og:title"]')).toHaveLength(1);
+    expect(document.head.querySelectorAll('meta[property="og:description"]')).toHaveLength(1);
+    expect(document.head.querySelectorAll('meta[property="og:image"]')).toHaveLength(1);
+    expect(document.head.querySelectorAll('meta[name="twitter:card"]')).toHaveLength(1);
+    expect(document.head.querySelectorAll('meta[name="twitter:title"]')).toHaveLength(1);
+    expect(document.head.querySelectorAll('meta[name="twitter:description"]')).toHaveLength(1);
+    expect(document.head.querySelectorAll('meta[name="twitter:image"]')).toHaveLength(1);
+    expect(document.head.querySelector('meta[property="og:title"]')?.getAttribute('content')).toBe(
+      pdfMeta.title,
+    );
   });
 
   it('validates required production environment variables without inventing defaults', () => {

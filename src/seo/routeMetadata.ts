@@ -16,6 +16,8 @@ export interface ResolvedRouteMeta {
   name: string;
   title: string;
   description: string;
+  ogTitle?: string;
+  ogDescription?: string;
   robots: string;
   ogType: 'website' | 'article';
   ogImagePath: string;
@@ -30,6 +32,8 @@ export function resolveRouteMetaForPath(pathname: string): ResolvedRouteMeta {
       name: 'ToolNest',
       title: HOME_SEO.metaTitle,
       description: HOME_SEO.metaDescription,
+      ogTitle: HOME_SEO.ogTitle,
+      ogDescription: HOME_SEO.ogDescription,
       robots: 'index, follow',
       ogType: 'website',
       ogImagePath: '/og-image.png',

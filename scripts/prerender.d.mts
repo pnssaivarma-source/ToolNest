@@ -1,7 +1,11 @@
 export interface PrerenderMetaShape {
   path: string;
+  kind?: string;
+  name?: string;
   title: string;
   description: string;
+  ogTitle?: string;
+  ogDescription?: string;
   robots: string;
   ogType: string;
   ogImagePath: string;
