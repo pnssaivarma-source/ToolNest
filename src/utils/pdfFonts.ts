@@ -240,10 +240,12 @@ export async function preparePdfFontBundle(
       ),
     ]);
 
+    // Embed full Latin/symbol Noto Sans TTFs (subset: false) because NotoSans uses 32-bit loca offsets
+    // (indexToLocFormat = 1, 4503 glyphs) which @pdf-lib/fontkit's TTFSubset corrupts visually.
     const [regular, bold, italic] = await Promise.all([
-      doc.embedFont(regBytes, { subset: true }),
-      doc.embedFont(boldBytes, { subset: true }),
-      doc.embedFont(italicBytes, { subset: true }),
+      doc.embedFont(regBytes, { subset: false }),
+      doc.embedFont(boldBytes, { subset: false }),
+      doc.embedFont(italicBytes, { subset: false }),
     ]);
 
     let devanagariRegular: PDFFont | undefined;
@@ -267,6 +269,7 @@ export async function preparePdfFontBundle(
             ),
         ),
       ]);
+      // Devanagari uses 16-bit loca (indexToLocFormat = 0); subsetting preserves GSUB conjuncts and ToUnicode.
       [devanagariRegular, devanagariBold] = await Promise.all([
         doc.embedFont(hiRegBytes, { subset: true }),
         doc.embedFont(hiBoldBytes, { subset: true }),
@@ -294,6 +297,7 @@ export async function preparePdfFontBundle(
             ),
         ),
       ]);
+      // Telugu uses 16-bit loca (indexToLocFormat = 0); subsetting preserves GSUB conjuncts and ToUnicode.
       [teluguRegular, teluguBold] = await Promise.all([
         doc.embedFont(teRegBytes, { subset: true }),
         doc.embedFont(teBoldBytes, { subset: true }),

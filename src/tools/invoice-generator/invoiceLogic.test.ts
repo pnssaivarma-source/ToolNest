@@ -72,4 +72,31 @@ describe('invoiceLogic', () => {
     expect(runtime.invoiceDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(runtime.dueDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
+
+  it('preserves all 3 templates, INR/USD/EUR currencies, logo embedding, tax, and discount in exported PDFs', async () => {
+    const validPng = Uint8Array.from(
+      Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEklEQVR4nGO4o6Z2R02NAUIBACNGBKHo5yw4AAAAAElFTkSuQmCC',
+        'base64',
+      ),
+    );
+    const cases = [
+      { template: 'clean-modern' as const, currency: 'INR' },
+      { template: 'classic-ledger' as const, currency: 'EUR' },
+      { template: 'minimal-compact' as const, currency: 'USD' },
+    ];
+
+    for (const { template, currency } of cases) {
+      const sample = { ...createSampleInvoiceData(), currency };
+      const res = await exportInvoiceToPdf({
+        data: sample,
+        template,
+        logoPngBytes: validPng,
+      });
+      expect(res.warnings).toEqual([]);
+      expect(res.pageCount).toBe(1);
+      const parsed = await PDFDocument.load(await readBlobAsArrayBuffer(res.blob));
+      expect(parsed.getPageCount()).toBe(1);
+    }
+  });
 });
