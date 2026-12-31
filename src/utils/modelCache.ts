@@ -1,8 +1,8 @@
 import { DEFAULT_MODEL_CACHE_TTL_MS } from '../config/modelStorageConfig';
 import { normalizeSha256, verifyBufferSha256 } from './modelIntegrity';
 
-export const MODEL_CACHE_STORE = 'toolnest-model-assets-v2';
-export const LEGACY_MODEL_CACHE_STORES = ['toolnest-onnx-models-v1'];
+export const MODEL_CACHE_STORE = 'toolspear-model-assets-v2';
+export const LEGACY_MODEL_CACHE_STORES = ['toolspear-onnx-models-v1'];
 
 export interface CachedBinaryLookupResult {
   hit: boolean;
@@ -88,13 +88,13 @@ export async function readCachedBinaryAsset(params: {
       return { hit: false, buffer: null, reason: 'miss' };
     }
 
-    const cachedVersion = cached.headers.get('x-toolnest-version') ?? '';
+    const cachedVersion = cached.headers.get('x-toolspear-version') ?? '';
     if (cachedVersion !== version) {
       await cache.delete(cacheKey).catch(() => undefined);
       return { hit: false, buffer: null, reason: 'version-mismatch' };
     }
 
-    const expiresAtRaw = cached.headers.get('x-toolnest-expires-at');
+    const expiresAtRaw = cached.headers.get('x-toolspear-expires-at');
     const expiresAt = expiresAtRaw ? Number(expiresAtRaw) : NaN;
     if (!Number.isFinite(expiresAt) || now > expiresAt) {
       await cache.delete(cacheKey).catch(() => undefined);
@@ -172,9 +172,9 @@ export async function writeCachedBinaryAsset(params: {
       new Response(buffer.slice(0), {
         headers: {
           'content-type': 'application/octet-stream',
-          'x-toolnest-version': version,
-          'x-toolnest-cached-at': String(now),
-          'x-toolnest-expires-at': String(now + ttlMs),
+          'x-toolspear-version': version,
+          'x-toolspear-cached-at': String(now),
+          'x-toolspear-expires-at': String(now + ttlMs),
         },
       }),
     );

@@ -45,7 +45,7 @@ test.describe('JSON & CSV Converter E2E', () => {
     const downloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Download' }).click();
     const download = await downloadPromise;
-    expect(download.suggestedFilename()).toBe('toolnest-output.csv');
+    expect(download.suggestedFilename()).toBe('toolspear-output.csv');
     const downloadedPath = await download.path();
     expect(downloadedPath).toBeTruthy();
     if (downloadedPath) {

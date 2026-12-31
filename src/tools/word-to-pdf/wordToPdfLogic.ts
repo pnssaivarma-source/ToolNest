@@ -296,6 +296,27 @@ export async function validateAndParseDocx(
     ]);
     const mammoth = mammothMod.default ?? mammothMod;
     const zip = await JSZip.loadAsync(buffer);
+    const zipEntries = Object.values(zip.files);
+    if (zipEntries.length > 500) {
+      return {
+        ok: false,
+        error: `"${file.name}" contains too many archive entries (${zipEntries.length}) to process safely in browser memory.`,
+      };
+    }
+    let declaredUncompressedBytes = 0;
+    for (const entry of zipEntries) {
+      const internalData = (entry as unknown as { _data?: { uncompressedSize?: number } })._data;
+      const size = internalData?.uncompressedSize;
+      if (typeof size === 'number' && size > 0) {
+        declaredUncompressedBytes += size;
+        if (declaredUncompressedBytes > 100 * 1024 * 1024) {
+          return {
+            ok: false,
+            error: `"${file.name}" expands past the 100 MB uncompressed archive safety limit.`,
+          };
+        }
+      }
+    }
     if (!zip.file('word/document.xml')) {
       return {
         ok: false,

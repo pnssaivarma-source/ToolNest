@@ -162,7 +162,7 @@ export function PdfTool({ lockedMode }: { lockedMode?: PdfMode } = {}) {
       const res = await mergePdfFiles(mergeFiles, setProgress);
       setOutput({
         blob: res.blob,
-        filename: 'toolnest-merged.pdf',
+        filename: 'toolspear-merged.pdf',
         pageCount: res.pageCount,
       });
       trackToolProcessingSucceeded('pdf');

@@ -35,7 +35,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     if (import.meta.env.DEV) {
-      console.error('[ToolNest ErrorBoundary]', error, info.componentStack);
+      console.error('[ToolSpear ErrorBoundary]', error, info.componentStack);
     }
   }
 

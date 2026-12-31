@@ -1,3 +1,4 @@
+import JSZip from 'jszip';
 import { Document, HeadingLevel, Packer, Paragraph, Table, TableCell, TableRow, TextRun, WidthType } from 'docx';
 import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
@@ -58,8 +59,8 @@ async function buildRealDocxFile(filename: string, repeatParagraphs = 3): Promis
 
 describe('wordToPdfLogic', () => {
   it('sanitizes smart quotes and flags non-WinAnsi characters safely', () => {
-    const clean = sanitizeForWinAnsi('“Hello” — ToolNest • OK');
-    expect(clean.text).toBe('"Hello" -- ToolNest * OK');
+    const clean = sanitizeForWinAnsi('“Hello” — ToolSpear • OK');
+    expect(clean.text).toBe('"Hello" -- ToolSpear * OK');
     expect(clean.hadUnsupportedChars).toBe(false);
 
     const unicode = sanitizeForWinAnsi('Hello 世界');
@@ -91,6 +92,22 @@ describe('wordToPdfLogic', () => {
     const fakeDocx = new File(['not a zip'], 'fake.docx');
     const fakeRes = await validateAndParseDocx(fakeDocx);
     expect(fakeRes.ok).toBe(false);
+
+    const zipBombLike = new JSZip();
+    zipBombLike.file('word/document.xml', '<w:document/>');
+    for (let i = 0; i < 505; i++) {
+      zipBombLike.file(`extra/e-${i}.txt`, 'x');
+    }
+    const bloatedBytes = await zipBombLike.generateAsync({ type: 'uint8array' });
+    const bloatedRes = await validateAndParseDocx(
+      new File([bloatedBytes], 'bloated.docx', {
+        type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      }),
+    );
+    expect(bloatedRes.ok).toBe(false);
+    if (!bloatedRes.ok) {
+      expect(bloatedRes.error).toContain('too many archive entries');
+    }
   });
 
   it('converts a real DOCX into a multi-page PDF verified by pdf-lib', async () => {

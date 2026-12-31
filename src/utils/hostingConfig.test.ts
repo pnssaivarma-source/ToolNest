@@ -134,10 +134,10 @@ describe('hosting-config single source of truth & security headers', () => {
     const umamiCsp = buildSecurityHeaders(
       {
         VITE_ANALYTICS_PROVIDER: 'umami',
-        VITE_UMAMI_SCRIPT_URL: 'https://analytics.toolnest.example/script.js',
+        VITE_UMAMI_SCRIPT_URL: 'https://analytics.toolspear.example/script.js',
       },
       { isProductionHttps: false },
     )['Content-Security-Policy'];
-    expect(umamiCsp).toContain('https://analytics.toolnest.example');
+    expect(umamiCsp).toContain('https://analytics.toolspear.example');
   });
 });

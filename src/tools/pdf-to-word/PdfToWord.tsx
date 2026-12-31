@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent, type DragEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import {
   AlertTriangle,
   FileText,
@@ -46,6 +46,13 @@ export function PdfToWord() {
   const [error, setError] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const ocrAbortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      ocrAbortRef.current?.abort();
+    };
+  }, []);
   const p2wMorphState = useMorphStatus({
     isProcessing,
     hasResult: Boolean(output),
@@ -129,6 +136,7 @@ export function PdfToWord() {
       setProgress(0);
       trackToolProcessingFailed(errMsg);
     } finally {
+      ocrAbortRef.current = null;
       setIsProcessing(false);
       setStatusMessage('');
     }
@@ -143,6 +151,9 @@ export function PdfToWord() {
     setStatusMessage('Running OCR on scanned PDF pages...');
     trackToolProcessingStarted();
 
+    const controller = new AbortController();
+    ocrAbortRef.current = controller;
+
     try {
       const ocrResult = await runOcrExtraction({
         source: {
@@ -155,6 +166,7 @@ export function PdfToWord() {
         rotationDeg: 0,
         autoRotate: true,
         enhanceContrast: true,
+        signal: controller.signal,
         onStatus: (msg, pct) => {
           setStatusMessage(msg);
           setProgress(pct);
@@ -205,6 +217,7 @@ export function PdfToWord() {
       setProgress(0);
       trackToolProcessingFailed(errMsg);
     } finally {
+      ocrAbortRef.current = null;
       setIsProcessing(false);
       setStatusMessage('');
     }
@@ -338,6 +351,15 @@ export function PdfToWord() {
               icon={<ScanText size={14} aria-hidden="true" />}
               onClick={handleConvertViaOcr}
             />
+            {isProcessing && (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => ocrAbortRef.current?.abort()}
+              >
+                Cancel OCR
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -381,9 +403,9 @@ export function PdfToWord() {
             {output.blocks.map((block, idx) => {
               if (block.type === 'heading') {
                 if (block.level === 1) {
-                  return <h3 key={idx} style={{ margin: '10px 0 6px' }}>{block.text}</h3>;
+                  return <h2 key={idx} style={{ margin: '10px 0 6px', fontSize: '1.15rem' }}>{block.text}</h2>;
                 }
-                return <h4 key={idx} style={{ margin: '8px 0 4px' }}>{block.text}</h4>;
+                return <h3 key={idx} style={{ margin: '8px 0 4px', fontSize: '1.02rem' }}>{block.text}</h3>;
               }
               if (block.type === 'paragraph') {
                 return <p key={idx} style={{ margin: '0 0 8px' }}>{block.text}</p>;

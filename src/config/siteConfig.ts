@@ -22,9 +22,20 @@ function readEnv(key: string): string {
   return (env[key] ?? '').trim();
 }
 
-const umamiScriptUrl = readEnv('VITE_UMAMI_SCRIPT_URL');
+function readSafeHttpUrl(key: string): string {
+  const raw = readEnv(key);
+  if (!raw) return '';
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? raw : '';
+  } catch {
+    return '';
+  }
+}
+
+const umamiScriptUrl = readSafeHttpUrl('VITE_UMAMI_SCRIPT_URL');
 const umamiWebsiteId = readEnv('VITE_UMAMI_WEBSITE_ID');
-const plausibleScriptUrl = readEnv('VITE_PLAUSIBLE_SCRIPT_URL');
+const plausibleScriptUrl = readSafeHttpUrl('VITE_PLAUSIBLE_SCRIPT_URL');
 const plausibleDomain = readEnv('VITE_PLAUSIBLE_DOMAIN');
 const explicitProvider = readEnv('VITE_ANALYTICS_PROVIDER').toLowerCase();
 
@@ -45,10 +56,10 @@ function resolveAnalyticsProvider(): AnalyticsProviderType {
 }
 
 export const SITE_CONFIG: SiteRuntimeConfig = {
-  siteName: 'ToolNest',
+  siteName: 'ToolSpear',
   contactEmail: readEnv('VITE_CONTACT_EMAIL'),
   businessEmail: readEnv('VITE_BUSINESS_EMAIL'),
-  githubUrl: readEnv('VITE_GITHUB_URL'),
+  githubUrl: readSafeHttpUrl('VITE_GITHUB_URL'),
   analyticsProvider: resolveAnalyticsProvider(),
   umamiScriptUrl,
   umamiWebsiteId,

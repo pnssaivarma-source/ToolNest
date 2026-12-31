@@ -47,7 +47,10 @@ export async function fetchWithTimeout(
   };
 
   try {
-    const response = await fetch(url, { signal: controller.signal });
+    const response = await fetch(url, {
+      signal: controller.signal,
+      credentials: 'omit',
+    });
     return { response, signal: controller.signal, cleanup };
   } catch (err) {
     cleanup();

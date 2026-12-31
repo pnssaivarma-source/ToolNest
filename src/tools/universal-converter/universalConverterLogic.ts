@@ -1,9 +1,12 @@
 import {
+  assertSafeCanvasDimensions,
   detectImageSignature,
   MAX_IMAGE_FILE_BYTES,
   MAX_TEXT_FILE_BYTES,
   readBlobAsArrayBuffer,
   readFileHeaderBytes,
+  releaseCanvasMemory,
+  sanitizeZipEntryName,
   stripFileExtension,
 } from '../../utils/fileValidation';
 import { convertCsvToJson, convertJsonToCsv } from '../json-csv/jsonCsvLogic';
@@ -363,6 +366,7 @@ export function decodeTiffToRgba(bytes: Uint8Array): {
   let compression = 1;
   let photometric = 2;
   let samplesPerPixel = 3;
+  let bitsPerSample: number[] = [];
   let stripOffsets: number[] = [];
   let stripByteCounts: number[] = [];
 
@@ -413,11 +417,18 @@ export function decodeTiffToRgba(bytes: Uint8Array): {
 
     if (tag === 256) width = rawVal;
     else if (tag === 257) height = rawVal;
+    else if (tag === 258) bitsPerSample = readTagValues(type, count, view.getUint32(base + 8, littleEndian));
     else if (tag === 259) compression = rawVal;
     else if (tag === 262) photometric = rawVal;
     else if (tag === 273) stripOffsets = readTagValues(type, count, view.getUint32(base + 8, littleEndian));
     else if (tag === 277) samplesPerPixel = rawVal;
     else if (tag === 279) stripByteCounts = readTagValues(type, count, view.getUint32(base + 8, littleEndian));
+  }
+
+  if (bitsPerSample.length > 0 && bitsPerSample.some((b) => b !== 8)) {
+    throw new Error(
+      `Unsupported TIFF bit depth (${bitsPerSample.join('/')}-bit). Only uncompressed 8-bit baseline TIFF is supported.`,
+    );
   }
 
   if (compression !== 1) {
@@ -555,18 +566,30 @@ async function decodeImageFileToRgba(
       el.src = url;
     });
 
+    assertSafeCanvasDimensions(
+      Math.max(1, img.naturalWidth),
+      Math.max(1, img.naturalHeight),
+      'Source image',
+    );
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, img.naturalWidth);
     canvas.height = Math.max(1, img.naturalHeight);
     const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('Browser 2D canvas context is unavailable.');
-    ctx.drawImage(img, 0, 0);
-    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    return {
-      width: canvas.width,
-      height: canvas.height,
-      rgba: imgData.data,
-    };
+    if (!ctx) {
+      releaseCanvasMemory(canvas);
+      throw new Error('Browser 2D canvas context is unavailable.');
+    }
+    try {
+      ctx.drawImage(img, 0, 0);
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      return {
+        width: canvas.width,
+        height: canvas.height,
+        rgba: imgData.data,
+      };
+    } finally {
+      releaseCanvasMemory(canvas);
+    }
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -585,11 +608,15 @@ async function encodeRgbaToTargetImage(
     return encodeRgbaToTiffBlob(width, height, rgba);
   }
 
+  assertSafeCanvasDimensions(width, height, 'Target image');
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('Browser 2D canvas context is unavailable.');
+  if (!ctx) {
+    releaseCanvasMemory(canvas);
+    throw new Error('Browser 2D canvas context is unavailable.');
+  }
 
   const imgData = ctx.createImageData(width, height);
   if (target === 'jpg') {
@@ -606,19 +633,23 @@ async function encodeRgbaToTargetImage(
   ctx.putImageData(imgData, 0, 0);
 
   const mime = FORMAT_META[target].mimeType;
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => {
-        if (!blob || blob.size === 0) {
-          reject(new Error(`Failed to encode ${target.toUpperCase()} image.`));
-          return;
-        }
-        resolve(blob);
-      },
-      mime,
-      target === 'png' ? undefined : 0.92,
-    );
-  });
+  try {
+    return await new Promise((resolve, reject) => {
+      canvas.toBlob(
+        (blob) => {
+          if (!blob || blob.size === 0) {
+            reject(new Error(`Failed to encode ${target.toUpperCase()} image.`));
+            return;
+          }
+          resolve(blob);
+        },
+        mime,
+        target === 'png' ? undefined : 0.92,
+      );
+    });
+  } finally {
+    releaseCanvasMemory(canvas);
+  }
 }
 
 // ---------- TEXT / DOCUMENT / DATA CONVERTERS ----------
@@ -628,13 +659,23 @@ function escapeHtml(input: string): string {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function unescapeHtmlEntities(input: string): string {
+  return input
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&');
 }
 
 function sanitizeHref(url: string): string {
-  const trimmed = url.trim();
-  if (/^https?:\/\//i.test(trimmed) || /^mailto:/i.test(trimmed) || trimmed.startsWith('#')) {
-    return escapeHtml(trimmed);
+  const decoded = unescapeHtmlEntities(url).trim();
+  if (/^https?:\/\//i.test(decoded) || /^mailto:/i.test(decoded) || decoded.startsWith('#')) {
+    return escapeHtml(decoded);
   }
   return '#';
 }
@@ -645,7 +686,10 @@ function formatInlineMarkdown(raw: string): string {
   out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>');
   out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, label: string, url: string) => {
-    return `<a href="${sanitizeHref(url)}">${label}</a>`;
+    const safeUrl = sanitizeHref(url);
+    const isExternal = /^https?:\/\//i.test(safeUrl);
+    const targetAttrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
+    return `<a href="${safeUrl}"${targetAttrs}>${label}</a>`;
   });
   return out;
 }
@@ -773,6 +817,13 @@ export function markdownToPlainText(md: string): string {
     .trim();
 }
 
+function isSafeMarkdownHref(href: string): boolean {
+  const trimmed = href.trim();
+  return /^https?:\/\//i.test(trimmed) || /^mailto:/i.test(trimmed) || trimmed.startsWith('#');
+}
+
+const IGNORED_HTML_TAGS = new Set(['script', 'style', 'noscript', 'template']);
+
 export function htmlToMarkdown(html: string): string {
   const parser = new DOMParser();
   const doc = parser.parseFromString(html, 'text/html');
@@ -784,13 +835,14 @@ export function htmlToMarkdown(html: string): string {
     if (node.nodeType !== Node.ELEMENT_NODE) return '';
     const el = node as Element;
     const tag = el.tagName.toLowerCase();
+    if (IGNORED_HTML_TAGS.has(tag)) return '';
     const inner = Array.from(el.childNodes).map(inlineWalk).join('');
     if (tag === 'strong' || tag === 'b') return `**${inner.trim()}**`;
     if (tag === 'em' || tag === 'i') return `*${inner.trim()}*`;
     if (tag === 'code') return `\`${inner}\``;
     if (tag === 'a') {
       const href = el.getAttribute('href') ?? '';
-      return href ? `[${inner.trim()}](${href})` : inner;
+      return href && isSafeMarkdownHref(href) ? `[${inner.trim()}](${href.trim()})` : inner;
     }
     if (tag === 'br') return '\n';
     return inner;
@@ -799,6 +851,7 @@ export function htmlToMarkdown(html: string): string {
   const blocks: string[] = [];
   for (const el of Array.from(doc.body.children)) {
     const tag = el.tagName.toLowerCase();
+    if (IGNORED_HTML_TAGS.has(tag)) continue;
     if (/^h[1-6]$/.test(tag)) {
       const hashes = '#'.repeat(Number(tag[1]));
       blocks.push(`${hashes} ${inlineWalk(el).trim()}`);
@@ -841,6 +894,7 @@ export function htmlToMarkdown(html: string): string {
 export function htmlToPlainText(html: string): string {
   const parser = new DOMParser();
   const doc = parser.parseFromString(html, 'text/html');
+  doc.body.querySelectorAll('script, style, noscript, template').forEach((node) => node.remove());
   const lines: string[] = [];
   for (const el of Array.from(doc.body.children)) {
     const txt = (el.textContent ?? '').replace(/\s+/g, ' ').trim();
@@ -1009,7 +1063,7 @@ export async function createUniversalZipBlob(
   const zip = new JSZip();
   const used = new Set<string>();
   for (const r of results) {
-    let name = r.outputFilename;
+    let name = sanitizeZipEntryName(r.outputFilename, 'converted-file');
     if (used.has(name)) {
       const dot = name.lastIndexOf('.');
       const stem = dot > 0 ? name.slice(0, dot) : name;

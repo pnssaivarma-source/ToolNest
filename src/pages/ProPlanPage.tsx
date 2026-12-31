@@ -6,10 +6,10 @@ import { FREE_VS_PRO_COMPARISON } from '../monetization/proArchitecture';
 export function ProPlanPage() {
   return (
     <InfoPageShell
-      title="ToolNest Free & Pro Architecture"
-      subtitle="Transparent comparison between currently free browser tools and planned future ToolNest Pro capabilities."
-      metaTitle="ToolNest Free vs Pro Plans (Planned Architecture) | ToolNest"
-      metaDescription="Compare ToolNest Free client-side tools with the planned ToolNest Pro tier architecture covering batch workflows, expanded limits, and an ad-free workspace."
+      title="ToolSpear Free & Pro Architecture"
+      subtitle="Transparent comparison between currently free browser tools and planned future ToolSpear Pro capabilities."
+      metaTitle="ToolSpear Free vs Pro (Planned Architecture) | ToolSpear"
+      metaDescription="Compare ToolSpear Free browser tools with the planned ToolSpear Pro architecture covering batch workflows, expanded limits, and an ad-free workspace."
       canonicalPath="/pro"
       badgeText="Plan Architecture"
       lastReviewed="2026-12-06"
@@ -17,7 +17,7 @@ export function ProPlanPage() {
       <div className="info-callout info-callout-warning" data-testid="pro-roadmap-notice">
         <Info size={18} aria-hidden="true" />
         <div>
-          <strong>No Payments or Subscriptions Are Active Yet:</strong> All 40 existing ToolNest
+          <strong>No Payments or Subscriptions Are Active Yet:</strong> All 40 existing ToolSpear
           utilities remain free to use locally in your browser today. This page outlines the planned
           Free vs Pro feature matrix only — no checkout, billing, or paid upgrade is enabled.
         </div>
@@ -26,22 +26,22 @@ export function ProPlanPage() {
       <section className="info-section">
         <h2>Why a Sustainable Tier Structure Matters</h2>
         <p>
-          Today&apos;s ToolNest tools run inside your browser without user accounts or server uploads.
-          As ToolNest prepares for future hosting, support, and optional high-volume features, a dual
+          Today&apos;s ToolSpear tools run inside your browser without user accounts or server uploads.
+          As ToolSpear prepares for future hosting, support, and optional high-volume features, a dual
           model — keeping core local tools free alongside an optional future Pro tier — keeps the
           platform sustainable without degrading tool reliability or adding deceptive paywalls.
         </p>
       </section>
 
       <section className="info-section">
-        <h2>Free vs Planned ToolNest Pro Comparison</h2>
+        <h2>Free vs Planned ToolSpear Pro Comparison</h2>
         <div className="info-table-wrap">
           <table className="info-table" data-testid="pro-comparison-table">
             <thead>
               <tr>
                 <th>Capability</th>
-                <th>ToolNest Free (Current)</th>
-                <th>ToolNest Pro (Planned)</th>
+                <th>ToolSpear Free (Current)</th>
+                <th>ToolSpear Pro (Planned)</th>
                 <th>Technical Basis</th>
               </tr>
             </thead>
@@ -102,7 +102,7 @@ export function ProPlanPage() {
           <div>
             Questions or enterprise workflow feedback? Review our{' '}
             <Link to="/privacy-policy">Privacy Policy</Link> or check{' '}
-            <Link to="/contact">Contact ToolNest</Link> for partnership guidelines.
+            <Link to="/contact">Contact ToolSpear</Link> for partnership guidelines.
           </div>
         </div>
       </section>

@@ -162,7 +162,7 @@ test.describe('Background Remover E2E', () => {
 
     // Verify versioned browser Cache Storage holds MODNet model & repeat run works from cache without network fetch
     const hasCachedModel = await page.evaluate(async () => {
-      const cache = await caches.open('toolnest-model-assets-v2');
+      const cache = await caches.open('toolspear-model-assets-v2');
       const keys = await cache.keys();
       return keys.some((req) => req.url.includes('model_quantized.onnx') && req.url.includes('tl_v='));
     });

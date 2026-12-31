@@ -173,7 +173,7 @@ export function UniversalConverter() {
     if (results.length === 0) return;
     try {
       const zipBlob = await createUniversalZipBlob(results);
-      downloadBlob(zipBlob, 'toolnest-converted-files.zip');
+      downloadBlob(zipBlob, 'toolspear-converted-files.zip');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to package ZIP archive.');
     }

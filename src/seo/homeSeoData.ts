@@ -2,18 +2,18 @@ import { TOOL_COUNTS } from '../tools/registry';
 
 export const HOME_SEO = {
   path: '/',
-  metaTitle: 'ToolNest — Free Online Image, PDF, Document & Developer Studios',
+  metaTitle: 'ToolSpear — Free Online Image, PDF & Document Studios',
   metaDescription:
-    'Process images, PDFs, Word documents, data formats, and calculations directly in your browser. Fast, accurate, privacy-first utilities on ToolNest.',
-  ogTitle: 'ToolNest - Free Online Tools',
+    'Process images, PDFs, Word documents, data formats, and calculations directly in your browser. Fast, accurate, privacy-first utilities on ToolSpear.',
+  ogTitle: 'ToolSpear - Free Online Tools',
   ogDescription: 'Free tools for images, PDFs, documents and more.',
 };
 
 export const NOT_FOUND_SEO = {
   path: '/404',
-  metaTitle: '404 Page Not Found | ToolNest',
+  metaTitle: '404 Page Not Found | ToolSpear',
   metaDescription:
-    'The requested ToolNest page or utility URL could not be found. Browse our Image Studio, PDF Studio, Document Studio, Developer Data, or Calculators workspaces.',
+    'The requested ToolSpear page or utility URL could not be found. Browse Image Studio, PDF Studio, Document Studio, Developer Data, or Calculators workspaces.',
 };
 
 export const CATEGORY_SEO: Record<
@@ -29,7 +29,7 @@ export const CATEGORY_SEO: Record<
   '/image-studio': {
     path: '/image-studio',
     name: 'Image Studio',
-    metaTitle: 'Image Studio — Online Image Editor, Converter & Compressor | ToolNest',
+    metaTitle: 'Image Studio — Online Editor & Compressor | ToolSpear',
     metaDescription:
       'Convert, compress, resize, crop, remove backgrounds, watermark, inspect EXIF/DPI, convert HEIC, extract palettes, and build contact sheets online.',
     intro: `Unified browser-based workspace with ${TOOL_COUNTS.imageStudio} dedicated image editing, optimization, and inspection operations.`,
@@ -37,23 +37,23 @@ export const CATEGORY_SEO: Record<
   '/pdf-studio': {
     path: '/pdf-studio',
     name: 'PDF Studio',
-    metaTitle: 'PDF Studio — Merge, Split, Compress, Convert & Sign PDFs | ToolNest',
+    metaTitle: 'PDF Studio — Merge, Split, Compress & Sign | ToolSpear',
     metaDescription:
-      'Complete client-side PDF toolkit: merge, split, compress, convert PDF to Word or Image, organize pages, OCR, redact, sign, watermark, fill forms, and AES-256 protect.',
+      'Client-side PDF toolkit: merge, split, compress, convert PDF to Word or Image, organize pages, OCR, redact, sign, watermark, fill forms, and AES-256 protect.',
     intro: `Complete ${TOOL_COUNTS.pdfStudio}-tool browser workspace for combining, converting, organizing, annotating, redacting, and protecting PDF files locally.`,
   },
   '/document-studio': {
     path: '/document-studio',
     name: 'Document Studio',
-    metaTitle: 'Document Studio — Resume, Invoice, Certificate & Text Tools | ToolNest',
+    metaTitle: 'Document Studio — Resume, Invoice & Text | ToolSpear',
     metaDescription:
-      'Create ATS-friendly resumes, multi-currency invoices, printable certificates, meeting minutes, line-by-line document comparisons, writing stats, and Markdown to HTML exports.',
+      'Create ATS-friendly resumes, multi-currency invoices, certificates, meeting minutes, document comparisons, readability stats, and Markdown to HTML exports.',
     intro: `Focused workspace with ${TOOL_COUNTS.documentStudio} business, writing, and comparison tools built for clean PDF, DOCX, Markdown, and HTML output.`,
   },
   '/developer-data': {
     path: '/developer-data',
     name: 'Developer & Data',
-    metaTitle: 'Developer & Data Converters — JSON, CSV & File Converter | ToolNest',
+    metaTitle: 'Developer & Data Converters — JSON & CSV | ToolSpear',
     metaDescription:
       'Validate, format, and convert JSON, RFC-4180 CSV, Markdown, HTML, plain text, PNG, JPEG, WebP, BMP, and uncompressed TIFF locally in your browser.',
     intro:
@@ -62,7 +62,7 @@ export const CATEGORY_SEO: Record<
   '/calculators': {
     path: '/calculators',
     name: 'Calculators',
-    metaTitle: 'Online Calculators — Percentage Calculator & Unit Converter | ToolNest',
+    metaTitle: 'Online Calculators — Percentage & Unit Math | ToolSpear',
     metaDescription:
       'Compute percentages, percentage change, markups, and exact length, weight, temperature, storage, and speed unit conversions with validation.',
     intro:

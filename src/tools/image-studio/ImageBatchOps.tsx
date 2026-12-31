@@ -14,6 +14,7 @@ import { UnifiedImageWorkspace } from '../../components/UnifiedImageWorkspace';
 import { downloadBlob } from '../../utils/download';
 import {
   formatFileSize,
+  sanitizeZipEntryName,
   stripFileExtension,
 } from '../../utils/fileValidation';
 import {
@@ -159,7 +160,7 @@ export function ImageBatchOps({ operationId }: ImageBatchOpsProps) {
 
   // Watermark state
   const [wmMode, setWmMode] = useState<'text' | 'image'>('text');
-  const [wmText, setWmText] = useState('ToolNest Draft');
+  const [wmText, setWmText] = useState('ToolSpear Draft');
   const [wmFontSize, setWmFontSize] = useState(36);
   const [wmColor, setWmColor] = useState('#ffffff');
   const [wmOpacity, setWmOpacity] = useState(0.55);
@@ -554,22 +555,31 @@ export function ImageBatchOps({ operationId }: ImageBatchOpsProps) {
 
   async function handleDownloadAllZip() {
     if (results.length === 0) return;
-    const { default: JSZip } = await import('jszip');
-    const zip = new JSZip();
-    const used = new Set<string>();
-    for (const r of results) {
-      let name = r.outputFilename;
-      let idx = 2;
-      while (used.has(name)) {
-        const dot = r.outputFilename.lastIndexOf('.');
-        name = `${r.outputFilename.slice(0, dot)}-${idx}${r.outputFilename.slice(dot)}`;
-        idx++;
+    setError(null);
+    try {
+      const { default: JSZip } = await import('jszip');
+      const zip = new JSZip();
+      const used = new Set<string>();
+      for (const r of results) {
+        const safeName = sanitizeZipEntryName(r.outputFilename, 'image.png');
+        let name = safeName;
+        let idx = 2;
+        while (used.has(name)) {
+          const dot = safeName.lastIndexOf('.');
+          name =
+            dot > 0
+              ? `${safeName.slice(0, dot)}-${idx}${safeName.slice(dot)}`
+              : `${safeName}-${idx}`;
+          idx++;
+        }
+        used.add(name);
+        zip.file(name, r.outputBlob);
       }
-      used.add(name);
-      zip.file(name, r.outputBlob);
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      downloadBlob(zipBlob, `toolspear-${operationId}-batch.zip`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to package ZIP archive.');
     }
-    const zipBlob = await zip.generateAsync({ type: 'blob' });
-    downloadBlob(zipBlob, `toolnest-${operationId}-batch.zip`);
   }
 
   function handleReset() {
@@ -698,24 +708,34 @@ export function ImageBatchOps({ operationId }: ImageBatchOpsProps) {
                 className="file-row"
                 style={{
                   borderColor: idx === safeIdx ? 'var(--accent)' : undefined,
-                  cursor: 'pointer',
                 }}
-                onClick={() => setActiveIndex(idx)}
               >
-                <div className="file-meta">
+                <button
+                  type="button"
+                  className="file-meta"
+                  onClick={() => setActiveIndex(idx)}
+                  aria-pressed={idx === safeIdx}
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    padding: 0,
+                    textAlign: 'left',
+                    cursor: 'pointer',
+                    flex: 1,
+                    minWidth: 0,
+                    color: 'inherit',
+                  }}
+                >
                   <span className="file-name">{item.file.name}</span>
                   <span className="file-sub">
                     {item.formatLabel} • {item.width} × {item.height} px •{' '}
                     {formatFileSize(item.sizeBytes)}
                   </span>
-                </div>
+                </button>
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    removeItem(item.id);
-                  }}
+                  onClick={() => removeItem(item.id)}
                 >
                   Remove
                 </button>
@@ -1127,7 +1147,10 @@ export function ImageBatchOps({ operationId }: ImageBatchOpsProps) {
                   type="file"
                   accept="image/png,image/jpeg,image/webp"
                   hidden
-                  onChange={(e) => void handleLogoUpload(e.target.files)}
+                  onChange={(e) => {
+                    void handleLogoUpload(e.target.files);
+                    e.target.value = '';
+                  }}
                 />
               </div>
               <div className="field-group">

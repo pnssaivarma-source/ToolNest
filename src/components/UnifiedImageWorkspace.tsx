@@ -1,4 +1,4 @@
-import { useEffect, useState, type DragEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import {
   CheckCircle2,
   CloudUpload,
@@ -117,6 +117,8 @@ export function UnifiedImageWorkspace({
   const [compareMode, setCompareMode] = useState<CompareMode>('after');
   const [showEditorOverlay, setShowEditorOverlay] = useState(false);
   const [fullscreenOpen, setFullscreenOpen] = useState(false);
+  const lightboxRef = useRef<HTMLDivElement | null>(null);
+  const lightboxPrevFocusRef = useRef<HTMLElement | null>(null);
 
   // Switch cleanly to processed result view whenever a new result arrives
   useEffect(() => {
@@ -136,10 +138,43 @@ export function UnifiedImageWorkspace({
   }, [hasSource]);
 
   useEffect(() => {
+    if (fullscreenOpen) {
+      lightboxPrevFocusRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      requestAnimationFrame(() => {
+        const closeBtn = lightboxRef.current?.querySelector<HTMLButtonElement>('button');
+        closeBtn?.focus();
+      });
+    } else if (lightboxPrevFocusRef.current) {
+      const target = lightboxPrevFocusRef.current;
+      lightboxPrevFocusRef.current = null;
+      requestAnimationFrame(() => target.focus());
+    }
+  }, [fullscreenOpen]);
+
+  useEffect(() => {
     if (!fullscreenOpen) return;
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape') {
         setFullscreenOpen(false);
+        return;
+      }
+      if (e.key === 'Tab' && lightboxRef.current) {
+        const focusables = Array.from(
+          lightboxRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     }
     window.addEventListener('keydown', onKeyDown);
@@ -242,7 +277,6 @@ export function UnifiedImageWorkspace({
         className={`unified-upload-zone ${hasSource ? 'is-compact' : ''} ${
           isDragging ? 'is-dragging' : ''
         }`}
-        role="region"
         aria-label={uploadAriaLabel}
         data-testid="unified-upload-zone"
         onClick={() => !isProcessing && onTriggerUpload()}
@@ -485,6 +519,7 @@ export function UnifiedImageWorkspace({
 
       {fullscreenOpen && activePreviewUrl && (
         <div
+          ref={lightboxRef}
           className="preview-lightbox-backdrop"
           role="dialog"
           aria-modal="true"

@@ -1,4 +1,4 @@
-import { TOOL_SEO_DATA } from '../seo/toolSeoData';
+import { OTHER_TOOL_SEO_DATA } from '../seo/otherToolSeoData';
 import { SeoHead } from './SeoHead';
 import { ToolSeoContent } from './ToolSeoContent';
 
@@ -13,7 +13,7 @@ export function StandaloneToolSeoFooter({
   fallbackTitle,
   fallbackDescription,
 }: StandaloneToolSeoFooterProps) {
-  const toolSeo = TOOL_SEO_DATA[routePath];
+  const toolSeo = OTHER_TOOL_SEO_DATA[routePath];
   return (
     <>
       <SeoHead

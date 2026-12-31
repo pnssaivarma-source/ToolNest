@@ -158,6 +158,7 @@ export function Layout({
   const headerRef = useRef<HTMLElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const sidebarScrollRef = useRef<HTMLDivElement | null>(null);
+  const activeMenuTriggerRef = useRef<HTMLButtonElement | null>(null);
   const prevSidebarContextRef = useRef<string>(
     activeStudio ? `studio:${activeStudio.id}:${Boolean(activeStudio.activeOpId)}` : 'default',
   );
@@ -176,7 +177,15 @@ export function Layout({
     }
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
-        setOpenMenu(null);
+        setOpenMenu((prev) => {
+          if (prev !== null) {
+            const trigger = activeMenuTriggerRef.current;
+            if (trigger) {
+              requestAnimationFrame(() => trigger.focus());
+            }
+          }
+          return null;
+        });
       }
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
@@ -194,11 +203,19 @@ export function Layout({
 
   function closeDrawer() {
     onSetMobileMenuOpen(false);
+    activeMenuTriggerRef.current = null;
     setOpenMenu(null);
   }
 
-  function toggleMenu(key: Exclude<TopMenuKey, null>) {
-    setOpenMenu((prev) => (prev === key ? null : key));
+  function toggleMenu(key: Exclude<TopMenuKey, null>, trigger?: HTMLButtonElement | null) {
+    setOpenMenu((prev) => {
+      if (prev === key) {
+        activeMenuTriggerRef.current = null;
+        return null;
+      }
+      activeMenuTriggerRef.current = trigger ?? null;
+      return key;
+    });
   }
 
   const studios = tools.filter((t) => (t.operationCount ?? 0) > 0);
@@ -383,11 +400,11 @@ export function Layout({
           to="/"
           className="brand-btn"
           onClick={closeDrawer}
-          title="ToolNest Home"
+          title="ToolSpear Home"
           style={{ textDecoration: 'none' }}
         >
           <img
-            src="/icon-192.png?v=2026-12-17"
+            src="/favicon-32.png?v=2026-12-17"
             alt=""
             width={32}
             height={32}
@@ -395,7 +412,7 @@ export function Layout({
             style={{ borderRadius: '8px', objectFit: 'cover', display: 'block', flexShrink: 0 }}
           />
           <span className="brand-wordmark">
-            Tool<span className="brand-wordmark-accent">Nest</span>
+            Tool<span className="brand-wordmark-accent">Spear</span>
           </span>
         </Link>
 
@@ -431,8 +448,7 @@ export function Layout({
                   className="header-nav-arrow-btn"
                   aria-label={`Open ${cat.label} menu`}
                   aria-expanded={openMenu === cat.key}
-                  aria-haspopup="menu"
-                  onClick={() => toggleMenu(cat.key)}
+                  onClick={(e) => toggleMenu(cat.key, e.currentTarget)}
                 >
                   <ChevronDown size={14} aria-hidden="true" />
                 </button>
@@ -440,7 +456,7 @@ export function Layout({
               {openMenu === cat.key && (
                 <div
                   className="header-dropdown-menu"
-                  role="menu"
+                  role="region"
                   aria-label={`${cat.label} tools`}
                 >
                   {cat.getItems().map((item) => (
@@ -448,7 +464,6 @@ export function Layout({
                       key={item.id}
                       to={item.path}
                       className={`header-dropdown-item ${item.isCurrent ? 'active' : ''}`}
-                      role="menuitem"
                       onClick={closeDrawer}
                     >
                       <span className="header-dropdown-icon">{item.icon}</span>
@@ -459,7 +474,6 @@ export function Layout({
                   <Link
                     to={cat.path}
                     className="header-dropdown-item header-dropdown-footer-link"
-                    role="menuitem"
                     onClick={closeDrawer}
                   >
                     <span>{cat.footerLabel}</span>
@@ -520,16 +534,15 @@ export function Layout({
               className="icon-btn icon-btn-circle"
               aria-label="Workspace privacy and preferences"
               aria-expanded={openMenu === 'profile'}
-              aria-haspopup="menu"
               title="Local Workspace Info"
-              onClick={() => toggleMenu('profile')}
+              onClick={(e) => toggleMenu('profile', e.currentTarget)}
             >
               <User size={17} />
             </button>
             {openMenu === 'profile' && (
               <div
                 className="header-dropdown-menu header-profile-popover"
-                role="menu"
+                role="region"
                 aria-label="Workspace information"
               >
                 <div className="profile-popover-status">
@@ -545,7 +558,6 @@ export function Layout({
                 <Link
                   to="/pro"
                   className="header-dropdown-item"
-                  role="menuitem"
                   onClick={closeDrawer}
                 >
                   <span>Free vs Pro (Planned)</span>
@@ -553,7 +565,6 @@ export function Layout({
                 <Link
                   to="/privacy-policy"
                   className="header-dropdown-item"
-                  role="menuitem"
                   onClick={closeDrawer}
                 >
                   <span>Privacy Policy</span>
@@ -561,7 +572,6 @@ export function Layout({
                 <button
                   type="button"
                   className="header-dropdown-item"
-                  role="menuitem"
                   onClick={() => {
                     setOpenMenu(null);
                     openPreferences();
@@ -608,6 +618,18 @@ export function Layout({
                   </p>
                 </div>
               </div>
+
+              <Link
+                to="/"
+                className="nav-item"
+                style={{ textDecoration: 'none' }}
+                onClick={closeDrawer}
+              >
+                <span className="nav-item-label">
+                  <ArrowLeft size={16} aria-hidden="true" />
+                  <span>All Workspaces</span>
+                </span>
+              </Link>
 
               <StaggerGroup
                 as="nav"

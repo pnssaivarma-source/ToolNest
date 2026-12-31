@@ -46,8 +46,8 @@ test.describe('PDF Protect & Unlock E2E', () => {
     });
     await expect(page.getByTestId('protect-status-badge')).toHaveText('Unprotected');
 
-    await page.getByLabel('Set Password').fill('ToolNest2026!');
-    await page.getByLabel('Confirm Password').fill('ToolNest2026!');
+    await page.getByLabel('Set Password').fill('ToolSpear2026!');
+    await page.getByLabel('Confirm Password').fill('ToolSpear2026!');
     await page.getByRole('button', { name: 'Protect PDF', exact: true }).click();
 
     await expect(page.getByTestId('protect-output-summary')).toContainText(
@@ -94,7 +94,7 @@ test.describe('PDF Protect & Unlock E2E', () => {
     await expect(page.getByRole('alert')).toContainText('Incorrect password');
 
     // Correct password unlocks and produces valid unencrypted PDF
-    await page.getByLabel('Document Password').fill('ToolNest2026!');
+    await page.getByLabel('Document Password').fill('ToolSpear2026!');
     await page.getByRole('button', { name: 'Unlock PDF', exact: true }).click();
     await expect(page.getByTestId('protect-output-summary')).toContainText(
       'contract-protected-unlocked.pdf • Decrypted • 1 page(s)',

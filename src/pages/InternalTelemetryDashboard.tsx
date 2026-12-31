@@ -39,8 +39,8 @@ export function InternalTelemetryDashboard({
       data-testid="internal-telemetry-dashboard"
     >
       <SeoHead
-        title="Internal Tool Analytics Reporting | ToolNest"
-        description="Internal-only analytics reporting structure for consented ToolNest tool telemetry."
+        title="Internal Tool Analytics Reporting | ToolSpear"
+        description="Internal-only analytics reporting structure for consented ToolSpear tool telemetry."
         canonicalPath="/__internal/analytics"
         robots="noindex, nofollow"
       />

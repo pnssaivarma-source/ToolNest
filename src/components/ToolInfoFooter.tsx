@@ -12,7 +12,7 @@ export function ToolInfoFooter({ tool }: ToolInfoFooterProps) {
   ];
   const privacy =
     tool.privacyNote ??
-    'Files and inputs are processed locally in your browser. Nothing is uploaded to ToolNest servers.';
+    'Files and inputs are processed locally in your browser. Nothing is uploaded to ToolSpear servers.';
 
   return (
     <aside className="tool-info-footer" aria-label="Tool guide and privacy details">

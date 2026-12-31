@@ -5,7 +5,7 @@ export const PDF_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/pdf-merge',
     name: 'PDF Merge',
     categoryLabel: 'PDF Studio',
-    metaTitle: 'PDF Merge Online — Combine Multiple PDFs Free | ToolNest',
+    metaTitle: 'PDF Merge Online — Combine Multiple PDFs Free | ToolSpear',
     metaDescription:
       'Merge multiple PDF files into one combined document in custom order directly in your browser using pdf-lib. Fast, accurate, and private.',
     intro:
@@ -41,7 +41,7 @@ export const PDF_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/pdf-split',
     name: 'PDF Split',
     categoryLabel: 'PDF Studio',
-    metaTitle: 'PDF Split Online — Extract Specific PDF Pages | ToolNest',
+    metaTitle: 'PDF Split Online — Extract Specific PDF Pages | ToolSpear',
     metaDescription:
       'Extract exact page numbers or custom ranges (e.g. 1-3, 5) from PDF documents cleanly and securely in your browser.',
     intro:
@@ -77,7 +77,7 @@ export const PDF_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/pdf-page-organizer',
     name: 'PDF Page Organizer',
     categoryLabel: 'PDF Studio',
-    metaTitle: 'PDF Page Organizer — Rotate, Reorder & Delete PDF Pages | ToolNest',
+    metaTitle: 'PDF Page Organizer — Rotate & Reorder Pages | ToolSpear',
     metaDescription:
       'Visually organize PDF pages with thumbnails: rotate individual pages, drag-and-drop reorder, delete unwanted pages, preview final order, and export.',
     intro:
@@ -113,7 +113,7 @@ export const PDF_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/pdf-compressor',
     name: 'PDF Compressor',
     categoryLabel: 'PDF Studio',
-    metaTitle: 'PDF Compressor Online — Reduce PDF File Size Locally | ToolNest',
+    metaTitle: 'PDF Compressor Online — Reduce PDF Size | ToolSpear',
     metaDescription:
       'Shrink PDF file size using lossless object-stream optimization or adjustable DPI image resampling. View exact byte savings before downloading.',
     intro:
@@ -149,7 +149,7 @@ export const PDF_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/pdf-booklet-maker',
     name: 'PDF Booklet Maker',
     categoryLabel: 'PDF Studio',
-    metaTitle: 'PDF Booklet Maker — Saddle-Stitch 2-Up PDF Imposition | ToolNest',
+    metaTitle: 'PDF Booklet Maker — 2-Up Booklet Imposition | ToolSpear',
     metaDescription:
       'Convert standard single-page PDFs into print-ready saddle-stitch 2-up landscape booklets with automatic page pairing and optional fold guide.',
     intro:
@@ -185,7 +185,7 @@ export const PDF_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/pdf-to-image',
     name: 'PDF to Image',
     categoryLabel: 'PDF Studio',
-    metaTitle: 'PDF to Image Converter — Export PDF Pages to PNG or JPG | ToolNest',
+    metaTitle: 'PDF to Image Converter — PDF to PNG or JPG | ToolSpear',
     metaDescription:
       'Render selected or all PDF pages into crisp PNG or JPEG images at 72 to 300 DPI. Preview pages, select individual pages, and download as ZIP.',
     intro:
@@ -221,7 +221,7 @@ export const PDF_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/image-to-pdf',
     name: 'Image to PDF',
     categoryLabel: 'PDF Studio',
-    metaTitle: 'Image to PDF Converter — Combine Photos & Scans into PDF | ToolNest',
+    metaTitle: 'Image to PDF Converter — Photos to PDF | ToolSpear',
     metaDescription:
       'Convert JPG, PNG, and WebP photos into multi-page PDF documents online. Reorder pages, pick A4 or Letter size, and apply B&W document scan filters.',
     intro:
@@ -257,7 +257,7 @@ export const PDF_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/pdf-to-word',
     name: 'PDF to Word',
     categoryLabel: 'PDF Studio',
-    metaTitle: 'PDF to Word Converter (.docx) — Editable Word Online | ToolNest',
+    metaTitle: 'PDF to Word Converter — Editable .docx | ToolSpear',
     metaDescription:
       'Convert text-based PDFs into editable .docx Word documents with headings, paragraphs, and simple tables locally, plus built-in OCR fallback for scans.',
     intro:
@@ -293,7 +293,7 @@ export const PDF_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/word-to-pdf',
     name: 'Word to PDF',
     categoryLabel: 'PDF Studio',
-    metaTitle: 'Word to PDF Converter (.docx to .pdf) Online | ToolNest',
+    metaTitle: 'Word to PDF Converter (.docx to .pdf) Online | ToolSpear',
     metaDescription:
       'Convert Microsoft Word .docx documents with headings, bullet lists, tables, and PNG/JPG images into multi-page vector PDFs locally in your browser.',
     intro:
@@ -329,7 +329,7 @@ export const PDF_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/pdf-ocr',
     name: 'PDF OCR',
     categoryLabel: 'PDF Studio',
-    metaTitle: 'PDF & Image OCR — Extract Text from Scanned PDFs | ToolNest',
+    metaTitle: 'PDF & Image OCR — Extract Text from Scans | ToolSpear',
     metaDescription:
       'Run optical character recognition on scanned PDFs, JPG, and PNG images across multiple languages. Edit recognized text and export as TXT or DOCX.',
     intro:
@@ -365,7 +365,7 @@ export const PDF_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/pdf-watermark',
     name: 'PDF Watermark',
     categoryLabel: 'PDF Studio',
-    metaTitle: 'PDF Watermark Tool — Stamp Text or Logo on PDF Pages | ToolNest',
+    metaTitle: 'PDF Watermark Tool — Stamp Text or Logo | ToolSpear',
     metaDescription:
       'Add transparent text or PNG/JPEG logo watermarks to all or specific PDF pages locally. Customize angle, opacity, font size, and placement.',
     intro:
@@ -401,7 +401,7 @@ export const PDF_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/pdf-page-numbering',
     name: 'PDF Page Numbering',
     categoryLabel: 'PDF Studio',
-    metaTitle: 'Add Page Numbers to PDF Online — Header & Footer | ToolNest',
+    metaTitle: 'Add Page Numbers to PDF — Header & Footer | ToolSpear',
     metaDescription:
       'Insert automatic page numbers (1, 1/N, Page 1 of N) into PDF headers or footers with cover-page skip and custom starting numbers locally.',
     intro:
@@ -437,7 +437,7 @@ export const PDF_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/pdf-metadata-editor',
     name: 'PDF Metadata Editor',
     categoryLabel: 'PDF Studio',
-    metaTitle: 'PDF Metadata Editor — Edit or Remove PDF Properties | ToolNest',
+    metaTitle: 'PDF Metadata Editor — Edit PDF Properties | ToolSpear',
     metaDescription:
       'Inspect, edit, or strip PDF Title, Author, Subject, Keywords, Creator, and Producer metadata fields locally in your browser.',
     intro:
@@ -473,7 +473,7 @@ export const PDF_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/pdf-redaction',
     name: 'PDF Redaction',
     categoryLabel: 'PDF Studio',
-    metaTitle: 'PDF Redaction Tool — Permanently Black Out PDF Text | ToolNest',
+    metaTitle: 'PDF Redaction Tool — Black Out PDF Text | ToolSpear',
     metaDescription:
       'Draw black redaction boxes over sensitive PDF text or images and flatten redacted pages permanently in your browser so hidden text cannot be copied.',
     intro:
@@ -509,7 +509,7 @@ export const PDF_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/pdf-signature',
     name: 'PDF Signature',
     categoryLabel: 'PDF Studio',
-    metaTitle: 'PDF Signature Creator — Draw, Type or Upload Signature | ToolNest',
+    metaTitle: 'PDF Signature Creator — Sign PDFs Online | ToolSpear',
     metaDescription:
       'Create a visual handwritten, typed, or uploaded signature, position and resize it interactively on any PDF page, and export locally.',
     intro:
@@ -535,7 +535,7 @@ export const PDF_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
       'Supports PDFs up to 50 MB and PNG/JPEG/WebP signature uploads.',
       {
         q: 'Does this apply a cryptographic PKI digital certificate?',
-        a: 'No. ToolNest embeds visual signature graphics onto pages locally. It does not issue identity-verified cryptographic certificates.',
+        a: 'No. ToolSpear embeds visual signature graphics onto pages locally. It does not issue identity-verified cryptographic certificates.',
       },
     ),
     relatedPaths: ['/pdf-form-filler', '/pdf-protect', '/pdf-watermark', '/pdf-page-organizer'],
@@ -545,7 +545,7 @@ export const PDF_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/pdf-form-filler',
     name: 'PDF Form Filler',
     categoryLabel: 'PDF Studio',
-    metaTitle: 'PDF Form Filler Online — Fill AcroForms & Flat PDFs | ToolNest',
+    metaTitle: 'PDF Form Filler Online — Fill & Flatten PDFs | ToolSpear',
     metaDescription:
       'Fill interactive AcroForm PDF fields (text inputs, checkboxes, dropdowns, radio groups) or add flat text overlays directly in your browser.',
     intro:
@@ -581,7 +581,7 @@ export const PDF_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/pdf-protect',
     name: 'PDF Protect',
     categoryLabel: 'PDF Studio',
-    metaTitle: 'Protect PDF with AES-256 Password Online | ToolNest',
+    metaTitle: 'Protect PDF with AES-256 Password Online | ToolSpear',
     metaDescription:
       'Encrypt PDF files locally with AES-256 password protection and print/copy permission controls via QPDF WebAssembly. Zero password storage.',
     intro:
@@ -607,7 +607,7 @@ export const PDF_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
       'Supports standard unencrypted PDFs up to 50 MB.',
       {
         q: 'Can I recover my PDF if I forget the password I set?',
-        a: 'No. ToolNest uses real AES-256 encryption and never stores or transmits passwords, so keep a secure copy of your password.',
+        a: 'No. ToolSpear uses real AES-256 encryption and never stores or transmits passwords, so keep a secure copy of your password.',
       },
     ),
     relatedPaths: ['/pdf-unlock', '/pdf-redaction', '/pdf-signature', '/pdf-metadata-editor'],
@@ -617,7 +617,7 @@ export const PDF_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/pdf-unlock',
     name: 'PDF Unlock',
     categoryLabel: 'PDF Studio',
-    metaTitle: 'Unlock Password-Protected PDF (Authorized) | ToolNest',
+    metaTitle: 'Unlock Password-Protected PDF (Authorized) | ToolSpear',
     metaDescription:
       'Remove password protection from authorized PDF documents you own using QPDF WebAssembly decryption in your browser.',
     intro:
@@ -643,7 +643,7 @@ export const PDF_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
       'Works with standard encrypted PDFs up to 50 MB when you supply the valid password.',
       {
         q: 'Can PDF Unlock bypass an unknown password?',
-        a: 'No. ToolNest respects encryption and requires the valid document password plus user authorization.',
+        a: 'No. ToolSpear respects encryption and requires the valid document password plus user authorization.',
       },
     ),
     relatedPaths: ['/pdf-protect', '/pdf-merge', '/pdf-page-organizer', '/pdf-to-word'],

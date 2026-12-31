@@ -69,16 +69,23 @@ export function SeoHead({
     const resolvedOgTitle = ogTitle ?? title;
     const resolvedOgDescription = ogDescription ?? description;
 
+    const isIndexable = robots.startsWith('index');
     document.title = title;
     upsertMeta('name', 'description', description);
     upsertMeta('name', 'robots', robots);
-    upsertLink('canonical', fullCanonical);
 
-    upsertMeta('property', 'og:site_name', 'ToolNest');
+    if (isIndexable) {
+      upsertLink('canonical', fullCanonical);
+      upsertMeta('property', 'og:url', fullCanonical);
+    } else {
+      document.head.querySelector('link[rel="canonical"]')?.remove();
+      document.head.querySelector('meta[property="og:url"]')?.remove();
+    }
+
+    upsertMeta('property', 'og:site_name', 'ToolSpear');
     upsertMeta('property', 'og:type', ogType);
     upsertMeta('property', 'og:title', resolvedOgTitle);
     upsertMeta('property', 'og:description', resolvedOgDescription);
-    upsertMeta('property', 'og:url', fullCanonical);
     upsertMeta('property', 'og:image', fullImage);
     upsertMeta('property', 'og:image:type', 'image/png');
     upsertMeta('property', 'og:image:width', '1200');
@@ -91,7 +98,7 @@ export function SeoHead({
 
     const existingLd = document.head.querySelector('script[data-seo-ld="true"]');
     const prerenderPath = document.getElementById('root')?.getAttribute('data-prerender-path');
-    if (!robots.startsWith('index')) {
+    if (!isIndexable) {
       upsertJsonLd(null);
       return;
     }
@@ -104,9 +111,9 @@ export function SeoHead({
     const name =
       schemaName ??
       (kind === 'home'
-        ? 'ToolNest'
+        ? 'ToolSpear'
         : CATEGORY_SEO[canonicalPath]?.name ??
-          title.replace(/\s*\|\s*ToolNest$/i, '').trim());
+          title.replace(/\s*\|\s*ToolSpear$/i, '').trim());
     const ld = buildStructuredDataPayload(
       { path: canonicalPath, kind, name, title, description },
       origin,

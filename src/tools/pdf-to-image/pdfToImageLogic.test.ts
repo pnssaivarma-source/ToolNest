@@ -23,7 +23,7 @@ describe('pdfToImageLogic', () => {
     );
 
     expect(buildZipFilename(['slides.pdf'])).toBe('slides-images.zip');
-    expect(buildZipFilename(['a.pdf', 'b.pdf'])).toBe('toolnest-pdf-images.zip');
+    expect(buildZipFilename(['a.pdf', 'b.pdf'])).toBe('toolspear-pdf-images.zip');
   });
 
   it('computes accurate render scales for DPI presets', () => {

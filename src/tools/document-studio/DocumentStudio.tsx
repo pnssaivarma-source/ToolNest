@@ -39,7 +39,10 @@ export function DocumentStudio({ activeOpId, onSelectOp }: StudioComponentProps)
         {activeOp.id === 'invoice-generator' && <InvoiceGeneratorLazy />}
         {activeOp.id === 'certificate-generator' && <CertificateGeneratorPanelLazy />}
         {DOC_PANEL_OPS.has(activeOp.id) && (
-          <DocumentStudioPanelsLazy operationId={activeOp.id as DocPanelOpId} />
+          <DocumentStudioPanelsLazy
+            key={activeOp.id}
+            operationId={activeOp.id as DocPanelOpId}
+          />
         )}
       </Suspense>
     </StudioShell>

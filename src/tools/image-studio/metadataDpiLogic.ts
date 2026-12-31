@@ -1,4 +1,4 @@
-import { readBlobAsArrayBuffer } from '../../utils/fileValidation';
+import { MAX_IMAGE_FILE_BYTES, readBlobAsArrayBuffer } from '../../utils/fileValidation';
 import { roundToPrecision } from '../../utils/numbers';
 
 export interface ImageMetadataEntry {
@@ -495,6 +495,12 @@ function parseBmpMetadata(bytes: Uint8Array, base: ImageMetadataReport): ImageMe
 }
 
 export async function inspectImageMetadata(file: File): Promise<ImageMetadataReport> {
+  if (file.size === 0) {
+    throw new Error(`${file.name} is empty (0 bytes).`);
+  }
+  if (file.size > MAX_IMAGE_FILE_BYTES) {
+    throw new Error(`${file.name} exceeds the 25 MB browser limit.`);
+  }
   const bytes = new Uint8Array(await readBlobAsArrayBuffer(file));
   const base: ImageMetadataReport = {
     fileName: file.name,
@@ -617,6 +623,83 @@ function buildPngPhysChunk(dpi: number): Uint8Array {
  * Updates or embeds physical DPI metadata directly into PNG (pHYs) or JPEG (APP0 JFIF)
  * without re-encoding image pixels.
  */
+function updateExifDpiInTiff(tiff: Uint8Array, dpi: number): void {
+  if (tiff.length < 10) return;
+  const endian = decodeAscii(tiff, 0, 2);
+  const littleEndian = endian === 'II';
+  if (!littleEndian && endian !== 'MM') return;
+  if (readUint16(tiff, 2, littleEndian) !== 42) return;
+
+  const ifd0Offset = readUint32(tiff, 4, littleEndian);
+  if (ifd0Offset < 8 || ifd0Offset + 2 > tiff.length) return;
+  const count = readUint16(tiff, ifd0Offset, littleEndian);
+
+  const writeUint16 = (pos: number, value: number) => {
+    if (pos + 2 > tiff.length) return;
+    if (littleEndian) {
+      tiff[pos] = value & 0xff;
+      tiff[pos + 1] = (value >> 8) & 0xff;
+    } else {
+      tiff[pos] = (value >> 8) & 0xff;
+      tiff[pos + 1] = value & 0xff;
+    }
+  };
+
+  const writeUint32 = (pos: number, value: number) => {
+    if (pos + 4 > tiff.length) return;
+    if (littleEndian) {
+      tiff[pos] = value & 0xff;
+      tiff[pos + 1] = (value >> 8) & 0xff;
+      tiff[pos + 2] = (value >> 16) & 0xff;
+      tiff[pos + 3] = (value >> 24) & 0xff;
+    } else {
+      tiff[pos] = (value >> 24) & 0xff;
+      tiff[pos + 1] = (value >> 16) & 0xff;
+      tiff[pos + 2] = (value >> 8) & 0xff;
+      tiff[pos + 3] = value & 0xff;
+    }
+  };
+
+  for (let i = 0; i < count; i++) {
+    const entryOffset = ifd0Offset + 2 + i * 12;
+    if (entryOffset + 12 > tiff.length) break;
+    const tag = readUint16(tiff, entryOffset, littleEndian);
+    const type = readUint16(tiff, entryOffset + 2, littleEndian);
+    const valCount = readUint32(tiff, entryOffset + 4, littleEndian);
+    const valueFieldOffset = entryOffset + 8;
+
+    if ((tag === 0x011a || tag === 0x011b) && type === 5 && valCount === 1) {
+      const valOffset = readUint32(tiff, valueFieldOffset, littleEndian);
+      if (valOffset + 8 <= tiff.length) {
+        writeUint32(valOffset, dpi);
+        writeUint32(valOffset + 4, 1);
+      }
+    } else if (tag === 0x0128 && type === 3 && valCount === 1) {
+      writeUint16(valueFieldOffset, 2); // 2 = Inches (DPI)
+    }
+  }
+}
+
+function updateJpegExifDpiSegments(jpegBytes: Uint8Array, dpi: number): void {
+  let offset = 2;
+  while (offset + 4 <= jpegBytes.length) {
+    if (jpegBytes[offset] !== 0xff) break;
+    while (offset < jpegBytes.length && jpegBytes[offset] === 0xff) offset++;
+    if (offset >= jpegBytes.length) break;
+    const marker = jpegBytes[offset++];
+    if (marker === 0xd9 || marker === 0xda) break;
+    if (marker >= 0xd0 && marker <= 0xd8) continue;
+    if (offset + 2 > jpegBytes.length) break;
+    const segLen = readUint16BE(jpegBytes, offset);
+    if (segLen < 2 || offset + segLen > jpegBytes.length) break;
+    const segStart = offset + 2;
+    if (marker === 0xe1 && segLen >= 10 && decodeAscii(jpegBytes, segStart, 6) === 'Exif') {
+      updateExifDpiInTiff(jpegBytes.subarray(segStart + 6, offset + segLen), dpi);
+    }
+    offset += segLen;
+  }
+}
+
 export function rewriteImageDpiBytes(
   bytes: Uint8Array,
   format: 'PNG' | 'JPEG',
@@ -688,5 +771,6 @@ export function rewriteImageDpiBytes(
   out.set([0xff, 0xd8], 0);
   out.set(app0, 2);
   out.set(tail, 2 + app0.length);
+  updateJpegExifDpiSegments(out, clampedDpi);
   return out;
 }

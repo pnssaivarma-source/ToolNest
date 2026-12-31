@@ -41,7 +41,7 @@ describe('International Unicode PDF Font Embedding', () => {
   it('embeds Noto Sans, Devanagari, and Telugu in Invoice Generator without ? fallbacks', async () => {
     const sample = createSampleInvoiceData();
     sample.currency = 'INR';
-    sample.businessName = 'ToolNest Global';
+    sample.businessName = 'ToolSpear Global';
     sample.notes = UNICODE_LINES.join(' | ');
     sample.items = [
       { id: 'u1', description: 'Invoice Amount: ₹15,500 — Hindi: नमस्ते', quantity: 1, unitPrice: 15500 },

@@ -16,7 +16,7 @@ describe('secure model upload script', () => {
 
     const seenTempFiles: string[] = [];
     const uploadedTargets: Array<{ key: string; existsDuringUpload: boolean }> = [];
-    const customTmp = path.join(os.tmpdir(), 'toolnest-upload-test-parent');
+    const customTmp = path.join(os.tmpdir(), 'toolspear-upload-test-parent');
 
     const results = await uploadVerifiedModels({
       assets: [
@@ -28,7 +28,7 @@ describe('secure model upload script', () => {
           expectedSha256: expectedHash,
         },
       ],
-      bucket: 'toolnest-models',
+      bucket: 'toolspear-models',
       endpointUrl: 'https://account.r2.cloudflarestorage.com',
       tempParentDir: customTmp,
       fetchFn: vi.fn(async () => new Response(sampleBytes, { status: 200 })),
@@ -54,14 +54,14 @@ describe('secure model upload script', () => {
     for (const f of seenTempFiles) {
       expect(existsSync(f)).toBe(false);
     }
-    const leftovers = readdirSync(customTmp).filter((name) => name.startsWith('toolnest-models-'));
+    const leftovers = readdirSync(customTmp).filter((name) => name.startsWith('toolspear-models-'));
     expect(leftovers).toEqual([]);
   });
 
   it('rejects mismatched or missing checksums BEFORE calling uploader and cleans up temp files', async () => {
     const tamperedBytes = Buffer.from('corrupted-or-tampered-model', 'utf8');
     const uploadSpy = vi.fn();
-    const customTmp = path.join(os.tmpdir(), 'toolnest-upload-test-parent');
+    const customTmp = path.join(os.tmpdir(), 'toolspear-upload-test-parent');
 
     await expect(
       uploadVerifiedModels({
@@ -74,7 +74,7 @@ describe('secure model upload script', () => {
             expectedSha256: 'a'.repeat(64),
           },
         ],
-        bucket: 'toolnest-models',
+        bucket: 'toolspear-models',
         endpointUrl: 'https://account.r2.cloudflarestorage.com',
         tempParentDir: customTmp,
         fetchFn: vi.fn(async () => new Response(tamperedBytes, { status: 200 })),
@@ -93,7 +93,7 @@ describe('secure model upload script', () => {
             expectedSha256: '',
           },
         ],
-        bucket: 'toolnest-models',
+        bucket: 'toolspear-models',
         endpointUrl: 'https://account.r2.cloudflarestorage.com',
         fetchFn: vi.fn(),
         uploadFn: uploadSpy,
@@ -105,7 +105,7 @@ describe('secure model upload script', () => {
     );
 
     expect(uploadSpy).not.toHaveBeenCalled();
-    const leftovers = readdirSync(customTmp).filter((name) => name.startsWith('toolnest-models-'));
+    const leftovers = readdirSync(customTmp).filter((name) => name.startsWith('toolspear-models-'));
     expect(leftovers).toEqual([]);
   });
 

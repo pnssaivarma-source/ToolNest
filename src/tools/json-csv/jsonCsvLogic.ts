@@ -48,13 +48,30 @@ export function formatJsonText(
   };
 }
 
-function escapeCsvCell(rawValue: unknown, delimiter: CsvDelimiter): string {
+const FORMULA_PREFIX_RE = /^[=+\-@\t\r]/;
+
+function neutralizeCsvFormula(str: string): string {
+  if (FORMULA_PREFIX_RE.test(str)) {
+    return `'${str}`;
+  }
+  return str;
+}
+
+function escapeCsvCell(
+  rawValue: unknown,
+  delimiter: CsvDelimiter,
+  escapeFormulas = true,
+): string {
   if (rawValue === null || rawValue === undefined) {
     return '';
   }
 
-  const str =
+  let str =
     typeof rawValue === 'object' ? JSON.stringify(rawValue) : String(rawValue);
+
+  if (escapeFormulas && typeof rawValue !== 'number') {
+    str = neutralizeCsvFormula(str);
+  }
 
   const needsQuotes =
     str.includes(delimiter) ||
@@ -71,10 +88,12 @@ function escapeCsvCell(rawValue: unknown, delimiter: CsvDelimiter): string {
 
 /**
  * Converts a JSON array of objects (or a single JSON object) into RFC-4180 CSV.
+ * Neutralizes spreadsheet formula prefixes (`=`, `+`, `-`, `@`, `\t`, `\r`) on string cells by default.
  */
 export function convertJsonToCsv(
   rawInput: string,
   delimiter: CsvDelimiter = ',',
+  escapeFormulas = true,
 ): TextConversionResult {
   if (rawInput.trim().length === 0) {
     return { ok: false, error: 'JSON input is required.' };
@@ -128,9 +147,9 @@ export function convertJsonToCsv(
   }
 
   const lines: string[] = [];
-  lines.push(headers.map((h) => escapeCsvCell(h, delimiter)).join(delimiter));
+  lines.push(headers.map((h) => escapeCsvCell(h, delimiter, escapeFormulas)).join(delimiter));
   for (const row of rows) {
-    lines.push(headers.map((h) => escapeCsvCell(row[h], delimiter)).join(delimiter));
+    lines.push(headers.map((h) => escapeCsvCell(row[h], delimiter, escapeFormulas)).join(delimiter));
   }
 
   return {

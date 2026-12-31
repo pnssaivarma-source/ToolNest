@@ -56,7 +56,7 @@ test.describe('Document Studio Operations E2E', () => {
 
     // 4. Document Statistics
     await page.goto('/#tool=document-studio&op=document-statistics');
-    await page.getByLabel('Document Text').fill('Hello world. ToolNest counts words accurately.');
+    await page.getByLabel('Document Text').fill('Hello world. ToolSpear counts words accurately.');
     await expect(page.getByTestId('doc-stats-report')).toContainText('Words: 6');
     await expect(page.getByTestId('doc-stats-report')).toContainText('Sentences: 2');
 

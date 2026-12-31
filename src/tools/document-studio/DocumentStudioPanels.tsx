@@ -69,13 +69,13 @@ export function DocumentStudioPanels({ operationId }: DocumentStudioPanelsProps)
 
   // Document Statistics
   const [statsText, setStatsText] = useState(
-    'ToolNest runs fast document and productivity utilities locally in your browser. Clear writing improves readability for students, engineers, and product teams.\n\nPaste or upload a document to view live metrics.',
+    'ToolSpear runs fast document and productivity utilities locally in your browser. Clear writing improves readability for students, engineers, and product teams.\n\nPaste or upload a document to view live metrics.',
   );
   const statsFileRef = useRef<HTMLInputElement>(null);
 
   // Markdown to HTML
   const [mdSource, setMdSource] = useState(
-    '# Welcome to ToolNest\n\nWrite **clean** *Markdown* with headings, lists, and code:\n\n- Client-side preview\n- Instant HTML export\n\n> Built for speed and privacy.',
+    '# Welcome to ToolSpear\n\nWrite **clean** *Markdown* with headings, lists, and code:\n\n- Client-side preview\n- Instant HTML export\n\n> Built for speed and privacy.',
   );
   const mdFileRef = useRef<HTMLInputElement>(null);
 
@@ -655,7 +655,7 @@ export function DocumentStudioPanels({ operationId }: DocumentStudioPanelsProps)
 
   // ---- MARKDOWN TO HTML ----
   const htmlBody = markdownToHtmlBody(mdSource);
-  const fullHtmlDoc = markdownToHtmlDocument(mdSource, 'ToolNest Markdown Export');
+  const fullHtmlDoc = markdownToHtmlDocument(mdSource, 'ToolSpear Markdown Export');
 
   return (
     <div className="tool-section">

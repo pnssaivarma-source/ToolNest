@@ -1,7 +1,9 @@
-import { PDFDocument, StandardFonts } from 'pdf-lib';
-import { describe, expect, it } from 'vitest';
+import { degrees, PDFDocument, StandardFonts } from 'pdf-lib';
+import { describe, expect, it, vi } from 'vitest';
+import * as pdfRenderer from '../../utils/pdfRenderer';
 import {
   applyPdfPageNumbers,
+  applyPdfRedactions,
   applyPdfWatermark,
   buildPdfBooklet,
   compressPdfDocument,
@@ -60,16 +62,16 @@ describe('pdfStudioLogic', () => {
     const src = await buildSamplePdf(1);
     const updated = await updatePdfMetadata(src, {
       title: 'Annual Audit',
-      author: 'ToolNest QA',
+      author: 'ToolSpear QA',
       subject: 'Finance',
       keywords: 'audit, pdf, 2026',
-      creator: 'ToolNest',
+      creator: 'ToolSpear',
       producer: 'pdf-lib',
     });
 
     const parsed = await readPdfMetadata(updated);
     expect(parsed.title).toBe('Annual Audit');
-    expect(parsed.author).toBe('ToolNest QA');
+    expect(parsed.author).toBe('ToolSpear QA');
     expect(parsed.subject).toBe('Finance');
     expect(parsed.keywords).toContain('audit');
     expect(parsed.pageCount).toBe(1);
@@ -121,5 +123,48 @@ describe('pdfStudioLogic', () => {
     const flattenedBytes = await fillPdfFormFields(bytes, updatedFields, true, []);
     const afterFlatten = await inspectPdfFormFields(flattenedBytes);
     expect(afterFlatten.fields).toHaveLength(0);
+  });
+
+  it('preserves visual page dimensions when redacting /Rotate 90 and /Rotate 270 PDF pages', async () => {
+    const validPng = Uint8Array.from(
+      atob('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAEklEQVR42mP8z8DwHwMQMAIAK4QDAf4f4nQAAAAASUVORK5CYII='),
+      (c) => c.charCodeAt(0),
+    );
+    const doc = await PDFDocument.create();
+    const p1 = doc.addPage([400, 600]);
+    p1.setRotation(degrees(90));
+    const p2 = doc.addPage([400, 600]);
+    p2.setRotation(degrees(270));
+    const srcBytes = new Uint8Array(await doc.save());
+
+    const openSpy = vi.spyOn(pdfRenderer, 'openPdfDocument').mockResolvedValue({
+      doc: {} as never,
+      destroy: vi.fn().mockResolvedValue(undefined),
+    });
+    const renderSpy = vi.spyOn(pdfRenderer, 'renderPdfPage').mockImplementation(async () => {
+      const mockCanvas = {
+        width: 1200,
+        height: 800,
+        getContext: () => ({ fillStyle: '', fillRect: vi.fn() }),
+        toBlob: (cb: (b: Blob | null) => void) =>
+          cb(new Blob([validPng], { type: 'image/png' })),
+      } as unknown as HTMLCanvasElement;
+      return { canvas: mockCanvas, width: 1200, height: 800 };
+    });
+
+    try {
+      const redactedBytes = await applyPdfRedactions(srcBytes, [
+        { id: 'r1', pageNumber: 1, x: 0.1, y: 0.1, width: 0.3, height: 0.2 },
+        { id: 'r2', pageNumber: 2, x: 0.2, y: 0.2, width: 0.2, height: 0.1 },
+      ]);
+      const outDoc = await PDFDocument.load(redactedBytes);
+      expect(outDoc.getPageCount()).toBe(2);
+      // Visually rotated 400x600 by 90/270 becomes 600x400 upright
+      expect(outDoc.getPage(0).getSize()).toEqual({ width: 600, height: 400 });
+      expect(outDoc.getPage(1).getSize()).toEqual({ width: 600, height: 400 });
+    } finally {
+      openSpy.mockRestore();
+      renderSpy.mockRestore();
+    }
   });
 });

@@ -1,6 +1,6 @@
 {
-  "name": "ToolNest",
-  "short_name": "ToolNest",
+  "name": "ToolSpear",
+  "short_name": "ToolSpear",
   "description": "Free client-side image, PDF, document, data, and calculation tools running directly in your browser.",
   "start_url": "/",
   "display": "standalone",

@@ -18,7 +18,7 @@ export type DocxBlock =
 
 export async function buildDocxBlobFromBlocks(
   blocks: DocxBlock[],
-  title = 'ToolNest Document',
+  title = 'ToolSpear Document',
 ): Promise<Blob> {
   const {
     BorderStyle,

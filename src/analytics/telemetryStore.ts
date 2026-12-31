@@ -1,6 +1,6 @@
 import type { AnalyticsEventName, SanitizedAnalyticsProps } from './privacyFilter';
 
-export const TELEMETRY_STORAGE_KEY = 'toolnest-analytics-agg-v1';
+export const TELEMETRY_STORAGE_KEY = 'toolspear-analytics-agg-v1';
 export const TELEMETRY_VERSION = 1;
 
 export interface ToolAggregateCounters {

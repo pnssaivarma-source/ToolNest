@@ -35,7 +35,7 @@ describe('PdfTool component', () => {
 
     await user.click(screen.getByRole('button', { name: 'Merge PDFs' }));
     expect(await screen.findByTestId('pdf-output-summary')).toHaveTextContent(
-      'toolnest-merged.pdf • 5 page(s)',
+      'toolspear-merged.pdf • 5 page(s)',
     );
 
     await user.click(screen.getByRole('button', { name: 'Reset' }));

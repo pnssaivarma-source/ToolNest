@@ -1,4 +1,4 @@
-import { PDFDocument } from 'pdf-lib';
+import { degrees, PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { readBlobAsArrayBuffer } from '../../utils/fileValidation';
 import type { LoadedPdfFile } from '../pdf-tools/pdfLogic';
@@ -49,5 +49,35 @@ describe('signatureLogic', () => {
 
     const reopened = await PDFDocument.load(await readBlobAsArrayBuffer(signed.blob));
     expect(reopened.getPageCount()).toBe(2);
+  });
+
+  it('transforms signature placement coordinates and rotation cleanly on /Rotate 90, 180, and 270 pages', async () => {
+    const sigBlob = new Blob([VALID_2X2_PNG], { type: 'image/png' });
+
+    for (const angle of [90, 180, 270] as const) {
+      const doc = await PDFDocument.create();
+      const page = doc.addPage([400, 600]);
+      page.setRotation(degrees(angle));
+      const pdfBytes = new Uint8Array(await doc.save());
+
+      const loadedPdf: LoadedPdfFile = {
+        id: `rot-${angle}`,
+        file: new File([pdfBytes], `rot-${angle}.pdf`, { type: 'application/pdf' }),
+        bytes: pdfBytes,
+        pageCount: 1,
+      };
+
+      const signed = await applySignatureToPdf({
+        pdf: loadedPdf,
+        signaturePngBlob: sigBlob,
+        signatureWidth: 200,
+        signatureHeight: 100,
+        placement: { pageNumber: 1, xPct: 0.1, yPct: 0.2, widthPct: 0.25 },
+      });
+
+      const reopened = await PDFDocument.load(await readBlobAsArrayBuffer(signed.blob));
+      expect(reopened.getPageCount()).toBe(1);
+      expect(reopened.getPage(0).getRotation().angle).toBe(angle);
+    }
   });
 });

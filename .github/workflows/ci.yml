@@ -1,4 +1,4 @@
-name: ToolNest CI
+name: ToolSpear CI
 
 on:
   push:

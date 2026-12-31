@@ -213,7 +213,7 @@ export interface VercelAnalyticsEvent {
  */
 export function sanitizeVercelAnalyticsEvent<T extends VercelAnalyticsEvent>(event: T): T | null {
   try {
-    const parsed = new URL(event.url, 'https://toolnest.local');
+    const parsed = new URL(event.url, 'https://toolspear.local');
     const cleanPath = sanitizeAnalyticsPath(parsed.pathname);
     if (cleanPath.startsWith('/__internal')) {
       return null;

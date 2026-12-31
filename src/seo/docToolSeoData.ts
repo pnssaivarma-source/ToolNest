@@ -5,7 +5,7 @@ export const DOC_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/resume-builder',
     name: 'Resume Builder',
     categoryLabel: 'Document Studio',
-    metaTitle: 'ATS Resume Builder Online — Clean Multi-Page PDF | ToolNest',
+    metaTitle: 'ATS Resume Builder — Clean Multi-Page PDF | ToolSpear',
     metaDescription:
       'Build clean ATS-friendly resumes with multiple templates, reorderable sections, live preview, and multi-page PDF export locally in your browser.',
     intro:
@@ -27,7 +27,7 @@ export const DOC_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
       'Personal career history, contact info, and PDF rendering stay 100% inside your browser.',
     faqs: makeFaq(
       'Resume Builder',
-      'No. ToolNest never uploads or stores your personal resume information.',
+      'No. ToolSpear never uploads or stores your personal resume information.',
       'Exports multi-page A4/Letter clean ATS-compatible PDFs using standard WinAnsi PDF fonts.',
       {
         q: 'Are the resume templates ATS-friendly?',
@@ -41,7 +41,7 @@ export const DOC_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/invoice-generator',
     name: 'Invoice Generator',
     categoryLabel: 'Document Studio',
-    metaTitle: 'Invoice Generator Online — Multi-Currency PDF Billing | ToolNest',
+    metaTitle: 'Invoice Generator Online — PDF Billing | ToolSpear',
     metaDescription:
       'Generate itemized multi-currency invoices with custom logos, configurable tax (VAT/GST/Sales Tax), discounts, print layout, and PDF download.',
     intro:
@@ -77,7 +77,7 @@ export const DOC_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/certificate-generator',
     name: 'Certificate Generator',
     categoryLabel: 'Document Studio',
-    metaTitle: 'Certificate Generator Online — Printable Landscape PDF | ToolNest',
+    metaTitle: 'Certificate Generator Online — PDF Maker | ToolSpear',
     metaDescription:
       'Design printable landscape achievement, completion, and award certificates with custom borders, accent colors, live preview, and PDF export.',
     intro:
@@ -113,7 +113,7 @@ export const DOC_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/document-comparison',
     name: 'Document Comparison',
     categoryLabel: 'Document Studio',
-    metaTitle: 'Document Comparison Tool — Line-by-Line Text Diff | ToolNest',
+    metaTitle: 'Document Comparison Tool — Line Text Diff | ToolSpear',
     metaDescription:
       'Compare two documents or text drafts side-by-side with line-level LCS diff highlighting, similarity percentage, and downloadable diff reports.',
     intro:
@@ -149,7 +149,7 @@ export const DOC_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/meeting-minutes-maker',
     name: 'Meeting Minutes Maker',
     categoryLabel: 'Document Studio',
-    metaTitle: 'Meeting Minutes Maker — Export DOCX, PDF & Markdown | ToolNest',
+    metaTitle: 'Meeting Minutes Maker — DOCX, PDF & MD | ToolSpear',
     metaDescription:
       'Structure attendees, agenda notes, decisions, and action owners clearly and export formatted meeting minutes as PDF, Word (.docx), or Markdown.',
     intro:
@@ -185,7 +185,7 @@ export const DOC_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/document-statistics',
     name: 'Document Statistics',
     categoryLabel: 'Document Studio',
-    metaTitle: 'Document Statistics — Word Counter & Readability Checker | ToolNest',
+    metaTitle: 'Document Statistics — Word & Readability | ToolSpear',
     metaDescription:
       'Count words, characters, sentences, and paragraphs, estimate reading and speaking times, score Flesch Reading Ease, and inspect top keywords locally.',
     intro:
@@ -221,7 +221,7 @@ export const DOC_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/markdown-to-html',
     name: 'Markdown to HTML',
     categoryLabel: 'Document Studio',
-    metaTitle: 'Markdown to HTML Converter & Live Preview | ToolNest',
+    metaTitle: 'Markdown to HTML Converter & Live Preview | ToolSpear',
     metaDescription:
       'Write or upload Markdown files with live rendered HTML preview, copy full HTML markup, and download standalone styled .html documents.',
     intro:

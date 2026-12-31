@@ -9,7 +9,7 @@ const MAIN_CATEGORIES = [
   'Calculators',
 ];
 
-test.describe('ToolNest Platform Navigation & Restructured Workspaces', () => {
+test.describe('ToolSpear Platform Navigation & Restructured Workspaces', () => {
   test('verifies 5 main categories, workspace operation counts, direct operation search, studio sidebars, and history', async ({
     page,
   }, testInfo) => {
@@ -27,7 +27,7 @@ test.describe('ToolNest Platform Navigation & Restructured Workspaces', () => {
     });
 
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'ToolNest Platform', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'ToolSpear Platform', exact: true })).toBeVisible();
 
     // Homepage shows major workspaces & utilities (7 clean cards across 5 categories)
     await expect(page.locator('.tool-card')).toHaveCount(7);
@@ -102,7 +102,7 @@ test.describe('ToolNest Platform Navigation & Restructured Workspaces', () => {
     await page.locator('.tool-card', { hasText: 'Unit Converter' }).click();
     await expect(page.getByRole('heading', { name: 'Unit Converter', exact: true })).toBeVisible();
     await page.goBack();
-    await expect(page.getByRole('heading', { name: 'ToolNest Platform', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'ToolSpear Platform', exact: true })).toBeVisible();
     await page.goForward();
     await expect(page.getByRole('heading', { name: 'Unit Converter', exact: true })).toBeVisible();
 
@@ -224,7 +224,7 @@ test.describe('ToolNest Platform Navigation & Restructured Workspaces', () => {
     for (const item of categoryCases) {
       const arrowBtn = headerNav.getByRole('button', { name: `Open ${item.label} menu`, exact: true });
       await arrowBtn.click();
-      const menu = headerNav.getByRole('menu', { name: `${item.label} tools`, exact: true });
+      const menu = headerNav.getByRole('region', { name: `${item.label} tools`, exact: true });
       await expect(menu).toBeVisible();
 
       // Escape closes open dropdown
@@ -239,7 +239,7 @@ test.describe('ToolNest Platform Navigation & Restructured Workspaces', () => {
 
       // Re-open, click a tool, verify route + menu auto-closes
       await arrowBtn.click();
-      await menu.getByRole('menuitem', { name: new RegExp(item.sampleOp, 'i') }).first().click();
+      await menu.getByRole('link', { name: new RegExp(item.sampleOp, 'i') }).first().click();
       await expect(page).toHaveURL(item.sampleOpUrl);
       await expect(menu).toBeHidden();
       if (item.isStudio) {

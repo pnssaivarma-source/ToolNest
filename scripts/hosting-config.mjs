@@ -122,7 +122,7 @@ export function buildVercelConfig(env = process.env) {
         headers: Object.entries(headersMap).map(([key, value]) => ({ key, value })),
       },
       {
-        source: '/(og-image\\.png|favicon\\.svg|apple-touch-icon\\.png|icon-192\\.png|icon-512\\.png|site\\.webmanifest)',
+        source: '/(og-image\\.png|favicon\\.svg|favicon-32\\.png|favicon-48\\.png|apple-touch-icon\\.png|icon-192\\.png|icon-512\\.png|site\\.webmanifest)',
         headers: [
           {
             key: 'Cache-Control',

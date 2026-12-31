@@ -101,18 +101,18 @@ describe('SEO Route Catalog, Metadata & Generator', () => {
   });
 
   it('populates full canonical URLs and Sitemap directive when SITE_URL is configured', () => {
-    expect(normalizeSiteUrl('https://toolnest.example/')).toBe('https://toolnest.example');
+    expect(normalizeSiteUrl('https://toolspear.example/')).toBe('https://toolspear.example');
 
-    const xml = buildSitemapXml(CANONICAL_ROUTES, 'https://toolnest.example/');
+    const xml = buildSitemapXml(CANONICAL_ROUTES, 'https://toolspear.example/');
     expect(validateSitemapXml(xml, 52)).toBe(52);
-    expect(xml).toContain('<loc>https://toolnest.example/</loc>');
-    expect(xml).toContain('<loc>https://toolnest.example/pdf-merge</loc>');
-    expect(xml).toContain('<loc>https://toolnest.example/privacy-policy</loc>');
-    expect(xml).toContain('<loc>https://toolnest.example/image-compressor</loc>');
+    expect(xml).toContain('<loc>https://toolspear.example/</loc>');
+    expect(xml).toContain('<loc>https://toolspear.example/pdf-merge</loc>');
+    expect(xml).toContain('<loc>https://toolspear.example/privacy-policy</loc>');
+    expect(xml).toContain('<loc>https://toolspear.example/image-compressor</loc>');
     expect(xml).not.toContain('/404');
 
-    const robots = buildRobotsTxt('https://toolnest.example');
-    expect(robots).toContain('Sitemap: https://toolnest.example/sitemap.xml');
+    const robots = buildRobotsTxt('https://toolspear.example');
+    expect(robots).toContain('Sitemap: https://toolspear.example/sitemap.xml');
   });
 
   it('resolves route metadata and injects prerendered head/body cleanly with and without SITE_URL', () => {
@@ -141,37 +141,37 @@ describe('SEO Route Catalog, Metadata & Generator', () => {
     const withOrigin = injectPrerenderedDocument(template, {
       html: '<main><h1>PDF Merge</h1></main>',
       meta: pdfMergeMeta,
-      siteUrl: 'https://toolnest.example/',
+      siteUrl: 'https://toolspear.example/',
     });
-    expect(withOrigin).toContain('<link rel="canonical" href="https://toolnest.example/pdf-merge" />');
-    expect(withOrigin).toContain('<meta property="og:url" content="https://toolnest.example/pdf-merge" />');
-    expect(withOrigin).toContain('<meta property="og:image" content="https://toolnest.example/og-image.png" />');
+    expect(withOrigin).toContain('<link rel="canonical" href="https://toolspear.example/pdf-merge" />');
+    expect(withOrigin).toContain('<meta property="og:url" content="https://toolspear.example/pdf-merge" />');
+    expect(withOrigin).toContain('<meta property="og:image" content="https://toolspear.example/og-image.png" />');
     expect(withOrigin).toContain('<meta property="og:image:type" content="image/png" />');
     expect(withOrigin).toContain('<meta property="og:image:width" content="1200" />');
     expect(withOrigin).toContain('<meta property="og:image:height" content="630" />');
     expect(withOrigin).toContain('<meta name="twitter:card" content="summary_large_image" />');
-    expect(withOrigin).toContain('<meta name="twitter:image" content="https://toolnest.example/og-image.png" />');
+    expect(withOrigin).toContain('<meta name="twitter:image" content="https://toolspear.example/og-image.png" />');
     expect(withOrigin).toContain('<script type="application/ld+json" data-seo-ld="true">');
     expect(withOrigin).toContain('"@type":"SoftwareApplication"');
 
     const homeInjected = injectPrerenderedDocument(template, {
-      html: '<main><h1>ToolNest Platform</h1></main>',
+      html: '<main><h1>ToolSpear Platform</h1></main>',
       meta: resolveRouteMetaForPath('/'),
-      siteUrl: 'https://toolnest.example/',
+      siteUrl: 'https://toolspear.example/',
     });
     expect(homeInjected).toContain('"@type":"WebSite"');
     expect(homeInjected).toContain('<meta property="og:type" content="website" />');
-    expect(homeInjected).toContain('<meta property="og:title" content="ToolNest - Free Online Tools" />');
+    expect(homeInjected).toContain('<meta property="og:title" content="ToolSpear - Free Online Tools" />');
     expect(homeInjected).toContain(
       '<meta property="og:description" content="Free tools for images, PDFs, documents and more." />',
     );
-    expect(homeInjected).toContain('<meta property="og:image" content="https://toolnest.example/og-image.png" />');
+    expect(homeInjected).toContain('<meta property="og:image" content="https://toolspear.example/og-image.png" />');
     expect(homeInjected).toContain('<meta name="twitter:card" content="summary_large_image" />');
-    expect(homeInjected).toContain('<meta name="twitter:title" content="ToolNest - Free Online Tools" />');
+    expect(homeInjected).toContain('<meta name="twitter:title" content="ToolSpear - Free Online Tools" />');
     expect(homeInjected).toContain(
       '<meta name="twitter:description" content="Free tools for images, PDFs, documents and more." />',
     );
-    expect(homeInjected).toContain('<meta name="twitter:image" content="https://toolnest.example/og-image.png" />');
+    expect(homeInjected).toContain('<meta name="twitter:image" content="https://toolspear.example/og-image.png" />');
 
     const missingMeta = resolveRouteMetaForPath('/missing-page');
     expect(missingMeta.robots).toBe('noindex, nofollow');
@@ -189,12 +189,12 @@ describe('SEO Route Catalog, Metadata & Generator', () => {
       expect(routeMeta.description.length, `Short description for ${entry.path}`).toBeGreaterThanOrEqual(50);
 
       const injected = injectPrerenderedDocument(template, {
-        html: '<main><h1>ToolNest</h1></main>',
+        html: '<main><h1>ToolSpear</h1></main>',
         meta: routeMeta,
-        siteUrl: 'https://toolnest.example',
+        siteUrl: 'https://toolspear.example',
       });
-      const expectedCanonical = `https://toolnest.example${entry.path === '/' ? '/' : entry.path}`;
-      const expectedSocialTitle = entry.path === '/' ? 'ToolNest - Free Online Tools' : routeMeta.title;
+      const expectedCanonical = `https://toolspear.example${entry.path === '/' ? '/' : entry.path}`;
+      const expectedSocialTitle = entry.path === '/' ? 'ToolSpear - Free Online Tools' : routeMeta.title;
       const expectedSocialDesc =
         entry.path === '/'
           ? 'Free tools for images, PDFs, documents and more.'
@@ -202,8 +202,8 @@ describe('SEO Route Catalog, Metadata & Generator', () => {
       expect(injected).toContain(`<link rel="canonical" href="${expectedCanonical}" />`);
       expect(injected).toContain(`<meta property="og:url" content="${expectedCanonical}" />`);
       expect(injected).toContain(`<meta property="og:type" content="website" />`);
-      expect(injected).toContain(`<meta property="og:image" content="https://toolnest.example/og-image.png" />`);
-      expect(injected).toContain(`<meta name="twitter:image" content="https://toolnest.example/og-image.png" />`);
+      expect(injected).toContain(`<meta property="og:image" content="https://toolspear.example/og-image.png" />`);
+      expect(injected).toContain(`<meta name="twitter:image" content="https://toolspear.example/og-image.png" />`);
       expect(injected).not.toContain('og-image.svg');
 
       const doc = new DOMParser().parseFromString(injected, 'text/html');
@@ -243,7 +243,7 @@ describe('SEO Route Catalog, Metadata & Generator', () => {
     const doc = new DOMParser().parseFromString(indexHtml, 'text/html');
     expect(doc.head.querySelector('meta[property="og:type"]')?.getAttribute('content')).toBe('website');
     expect(doc.head.querySelector('meta[property="og:title"]')?.getAttribute('content')).toBe(
-      'ToolNest - Free Online Tools',
+      'ToolSpear - Free Online Tools',
     );
     expect(doc.head.querySelector('meta[property="og:description"]')?.getAttribute('content')).toBe(
       'Free tools for images, PDFs, documents and more.',
@@ -256,7 +256,7 @@ describe('SEO Route Catalog, Metadata & Generator', () => {
       'summary_large_image',
     );
     expect(doc.head.querySelector('meta[name="twitter:title"]')?.getAttribute('content')).toBe(
-      'ToolNest - Free Online Tools',
+      'ToolSpear - Free Online Tools',
     );
     expect(doc.head.querySelector('meta[name="twitter:description"]')?.getAttribute('content')).toBe(
       'Free tools for images, PDFs, documents and more.',
@@ -282,7 +282,7 @@ describe('SEO Route Catalog, Metadata & Generator', () => {
 
     const expectedOrigin = window.location.origin;
     expect(document.head.querySelector('meta[property="og:title"]')?.getAttribute('content')).toBe(
-      'ToolNest - Free Online Tools',
+      'ToolSpear - Free Online Tools',
     );
     expect(document.head.querySelector('meta[property="og:description"]')?.getAttribute('content')).toBe(
       'Free tools for images, PDFs, documents and more.',
@@ -295,7 +295,7 @@ describe('SEO Route Catalog, Metadata & Generator', () => {
       'summary_large_image',
     );
     expect(document.head.querySelector('meta[name="twitter:title"]')?.getAttribute('content')).toBe(
-      'ToolNest - Free Online Tools',
+      'ToolSpear - Free Online Tools',
     );
     expect(document.head.querySelector('meta[name="twitter:description"]')?.getAttribute('content')).toBe(
       'Free tools for images, PDFs, documents and more.',
@@ -323,6 +323,21 @@ describe('SEO Route Catalog, Metadata & Generator', () => {
     expect(document.head.querySelector('meta[property="og:title"]')?.getAttribute('content')).toBe(
       pdfMeta.title,
     );
+
+    // Non-indexable 404 routes must remove canonical and og:url tags
+    rerender(
+      createElement(SeoHead, {
+        title: '404 Page Not Found | ToolSpear',
+        description: 'Page not found.',
+        canonicalPath: '/404',
+        robots: 'noindex, nofollow',
+      }),
+    );
+    expect(document.head.querySelector('link[rel="canonical"]')).toBeNull();
+    expect(document.head.querySelector('meta[property="og:url"]')).toBeNull();
+    expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe(
+      'noindex, nofollow',
+    );
   });
 
   it('validates required production environment variables without inventing defaults', () => {
@@ -332,8 +347,8 @@ describe('SEO Route Catalog, Metadata & Generator', () => {
     expect(empty.missing).toContain('VITE_CONTACT_EMAIL');
 
     const badEmail = validateProductionEnv({
-      SITE_URL: 'https://toolnest.example',
-      VITE_SITE_URL: 'https://toolnest.example',
+      SITE_URL: 'https://toolspear.example',
+      VITE_SITE_URL: 'https://toolspear.example',
       VITE_CONTACT_EMAIL: 'not-an-email',
     });
     expect(badEmail.ok).toBe(false);
@@ -342,17 +357,17 @@ describe('SEO Route Catalog, Metadata & Generator', () => {
     const mismatched = validateProductionEnv({
       SITE_URL: 'https://one.example',
       VITE_SITE_URL: 'https://two.example',
-      VITE_CONTACT_EMAIL: 'support@toolnest.example',
+      VITE_CONTACT_EMAIL: 'support@toolspear.example',
     });
     expect(mismatched.ok).toBe(false);
     expect(mismatched.errors.some((e) => e.includes('match'))).toBe(true);
 
     const valid = validateProductionEnv({
-      SITE_URL: 'https://toolnest.example',
-      VITE_SITE_URL: 'https://toolnest.example',
-      VITE_CONTACT_EMAIL: 'support@toolnest.example',
+      SITE_URL: 'https://toolspear.example',
+      VITE_SITE_URL: 'https://toolspear.example',
+      VITE_CONTACT_EMAIL: 'support@toolspear.example',
     });
     expect(valid.ok).toBe(true);
-    expect(valid.siteUrl).toBe('https://toolnest.example');
+    expect(valid.siteUrl).toBe('https://toolspear.example');
   });
 });

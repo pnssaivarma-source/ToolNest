@@ -1,5 +1,5 @@
 import { createElement } from 'react';
-import { render } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { MemoryRouter, StaticRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -40,11 +40,11 @@ describe('Phase 4 Privacy Analytics, Consent Gating & Internal Reporting Store',
     clearStoredConsent();
     clearLocalTelemetryStore();
     if (typeof window !== 'undefined') {
-      window.__toolnestAnalyticsEvents = [];
+      window.__toolspearAnalyticsEvents = [];
     }
     unregisterManagedOptionalScript('test-umami');
     document.head
-      .querySelectorAll('script[data-toolnest-managed-script]')
+      .querySelectorAll('script[data-toolspear-managed-script]')
       .forEach((el) => el.remove());
     applyConsentToScripts(null);
   });
@@ -109,14 +109,14 @@ describe('Phase 4 Privacy Analytics, Consent Gating & Internal Reporting Store',
     expect(trackDownloadCompleted('application/pdf', 'private-contract.pdf')).toBe(false);
     expect(umamiTrackMock).not.toHaveBeenCalled();
     expect(window.localStorage.getItem(TELEMETRY_STORAGE_KEY)).toBeNull();
-    expect(document.querySelector('script[data-toolnest-managed-script="test-umami"]')).toBeNull();
+    expect(document.querySelector('script[data-toolspear-managed-script="test-umami"]')).toBeNull();
 
     // 2. Grant analytics consent -> script loads & events record cleanly without filenames
     const optedIn = saveStoredConsent('custom', { analytics: true, advertising: false });
     applyConsentToScripts(optedIn);
 
     const scriptEl = document.querySelector<HTMLScriptElement>(
-      'script[data-toolnest-managed-script="test-umami"]',
+      'script[data-toolspear-managed-script="test-umami"]',
     );
     expect(scriptEl).not.toBeNull();
     expect(scriptEl?.getAttribute('data-website-id')).toBe('site-123');
@@ -166,7 +166,7 @@ describe('Phase 4 Privacy Analytics, Consent Gating & Internal Reporting Store',
     });
     applyConsentToScripts(revoked);
 
-    expect(document.querySelector('script[data-toolnest-managed-script="test-umami"]')).toBeNull();
+    expect(document.querySelector('script[data-toolspear-managed-script="test-umami"]')).toBeNull();
     expect(window.localStorage.getItem(TELEMETRY_STORAGE_KEY)).toBeNull();
     expect(computeDashboardSummary(readLocalTelemetryStore()).hasData).toBe(false);
     expect(trackToolOpened('pdf-merge', 'PDF Studio', '/pdf-merge')).toBe(false);
@@ -188,32 +188,32 @@ describe('Phase 4 Privacy Analytics, Consent Gating & Internal Reporting Store',
     expect(
       sanitizeVercelAnalyticsEvent({
         type: 'pageview',
-        url: 'https://toolnest-gray-two.vercel.app/pdf-merge?token=secret&file=tax.pdf#preview',
+        url: 'https://toolspear.example/pdf-merge?token=secret&file=tax.pdf#preview',
       }),
     ).toEqual({
       type: 'pageview',
-      url: 'https://toolnest-gray-two.vercel.app/pdf-merge',
+      url: 'https://toolspear.example/pdf-merge',
     });
 
     expect(
       sanitizeVercelAnalyticsEvent({
         type: 'pageview',
-        url: 'https://toolnest-gray-two.vercel.app/?utm_source=test',
+        url: 'https://toolspear.example/?utm_source=test',
       }),
     ).toEqual({
       type: 'pageview',
-      url: 'https://toolnest-gray-two.vercel.app/',
+      url: 'https://toolspear.example/',
     });
 
     expect(
       sanitizeVercelAnalyticsEvent({
         type: 'pageview',
-        url: 'https://toolnest-gray-two.vercel.app/__internal/analytics',
+        url: 'https://toolspear.example/__internal/analytics',
       }),
     ).toBeNull();
   });
 
-  it('mounts a single official Vercel Web Analytics component at top-level App across SSR and client navigation without Google Analytics', () => {
+  it('mounts Vercel Web Analytics only after explicit analytics consent and removes it on revocation', async () => {
     document.head
       .querySelectorAll('script[data-sdkn^="@vercel/analytics"]')
       .forEach((el) => el.remove());
@@ -230,6 +230,20 @@ describe('Phase 4 Privacy Analytics, Consent Gating & Internal Reporting Store',
       createElement(MemoryRouter, { initialEntries: ['/'] }, createElement(App)),
     );
 
+    // Pre-consent: zero Vercel Web Analytics scripts injected
+    expect(
+      document.head.querySelectorAll('script[data-sdkn^="@vercel/analytics"]'),
+    ).toHaveLength(0);
+
+    // Grant analytics consent via Cookie Consent Banner
+    fireEvent.click(screen.getByTestId('consent-accept-btn'));
+
+    await waitFor(() => {
+      expect(
+        document.head.querySelectorAll('script[data-sdkn^="@vercel/analytics"]'),
+      ).toHaveLength(1);
+    });
+
     rerender(
       createElement(MemoryRouter, { initialEntries: ['/pdf-merge'] }, createElement(App)),
     );
@@ -245,5 +259,15 @@ describe('Phase 4 Privacy Analytics, Consent Gating & Internal Reporting Store',
     expect(typeof window.va).toBe('function');
     const queue = (window as unknown as { vaq?: [string, unknown?][] }).vaq;
     expect(queue?.some(([cmd]) => cmd === 'beforeSend')).toBe(true);
+
+    // Revoking analytics consent tears down the script cleanly
+    fireEvent.click(screen.getByTestId('footer-cookie-settings-btn'));
+    fireEvent.click(screen.getByTestId('consent-modal-reject-btn'));
+
+    await waitFor(() => {
+      expect(
+        document.head.querySelectorAll('script[data-sdkn^="@vercel/analytics"]'),
+      ).toHaveLength(0);
+    });
   });
 });

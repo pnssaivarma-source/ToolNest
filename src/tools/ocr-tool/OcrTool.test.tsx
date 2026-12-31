@@ -36,8 +36,8 @@ describe('OcrTool component', () => {
       previewUrl: 'blob:ocr-sample',
     });
     vi.spyOn(ocrLogic, 'runOcrExtraction').mockResolvedValueOnce({
-      pages: [{ pageNumber: 1, text: 'Hello ToolNest OCR', confidence: 92, isEmpty: false }],
-      combinedText: 'Hello ToolNest OCR',
+      pages: [{ pageNumber: 1, text: 'Hello ToolSpear OCR', confidence: 92, isEmpty: false }],
+      combinedText: 'Hello ToolSpear OCR',
       averageConfidence: 92,
       warnings: [],
     });
@@ -60,7 +60,7 @@ describe('OcrTool component', () => {
       'Average OCR confidence: 92%',
     );
     const textarea = screen.getByLabelText('Extracted OCR text') as HTMLTextAreaElement;
-    expect(textarea.value).toBe('Hello ToolNest OCR');
+    expect(textarea.value).toBe('Hello ToolSpear OCR');
 
     await user.clear(textarea);
     await user.type(textarea, 'Edited OCR Text');

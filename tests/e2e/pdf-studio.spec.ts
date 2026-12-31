@@ -7,7 +7,7 @@ async function buildSamplePdf(pages: number): Promise<Buffer> {
   const font = await doc.embedFont(StandardFonts.Helvetica);
   for (let i = 1; i <= pages; i++) {
     const page = doc.addPage([400, 560]);
-    page.drawText(`ToolNest Sample Page ${i}`, { x: 40, y: 500, size: 16, font });
+    page.drawText(`ToolSpear Sample Page ${i}`, { x: 40, y: 500, size: 16, font });
   }
   return Buffer.from(await doc.save());
 }
@@ -76,7 +76,7 @@ test.describe('PDF Studio New Operations E2E', () => {
       mimeType: 'application/pdf',
       buffer: threePagePdf,
     });
-    await page.getByLabel('Title').fill('ToolNest Updated Spec');
+    await page.getByLabel('Title').fill('ToolSpear Updated Spec');
     await page.getByLabel('Author').fill('Engineering Team');
     await page.getByRole('button', { name: 'Save Updated Metadata' }).click();
     await expect(page.getByTestId('pdf-op-output-pdf-metadata')).toContainText('Metadata updated');
@@ -84,7 +84,7 @@ test.describe('PDF Studio New Operations E2E', () => {
     await page.getByRole('button', { name: 'Download PDF' }).click();
     const metaDl = await metaDlPromise;
     const metaDoc = await PDFDocument.load(await readFile((await metaDl.path())!));
-    expect(metaDoc.getTitle()).toBe('ToolNest Updated Spec');
+    expect(metaDoc.getTitle()).toBe('ToolSpear Updated Spec');
     expect(metaDoc.getAuthor()).toBe('Engineering Team');
 
     // 5. PDF Redaction

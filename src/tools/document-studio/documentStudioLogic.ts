@@ -206,84 +206,229 @@ export interface DocumentDiffReport {
   similarityPercent: number;
 }
 
+const MAX_DIFF_DP_CELLS = 2_500_000;
+const LARGE_DIFF_LOOKAHEAD = 64;
+
 export function computeDocumentDiff(originalText: string, revisedText: string): DocumentDiffReport {
   const linesA = originalText.replace(/\r\n/g, '\n').split('\n');
   const linesB = revisedText.replace(/\r\n/g, '\n').split('\n');
 
   const n = linesA.length;
   const m = linesB.length;
-  // Standard LCS DP matrix (guard against huge inputs cleanly)
-  const dp: Uint32Array[] = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1));
 
-  for (let i = n - 1; i >= 0; i--) {
-    for (let j = m - 1; j >= 0; j--) {
-      if (linesA[i] === linesB[j]) {
-        dp[i][j] = 1 + dp[i + 1][j + 1];
-      } else {
-        dp[i][j] = dp[i + 1][j] >= dp[i][j + 1] ? dp[i + 1][j] : dp[i][j + 1];
-      }
-    }
+  let prefixLen = 0;
+  while (prefixLen < n && prefixLen < m && linesA[prefixLen] === linesB[prefixLen]) {
+    prefixLen++;
+  }
+
+  let suffixLen = 0;
+  while (
+    suffixLen < n - prefixLen &&
+    suffixLen < m - prefixLen &&
+    linesA[n - 1 - suffixLen] === linesB[m - 1 - suffixLen]
+  ) {
+    suffixLen++;
   }
 
   const entries: DiffLineEntry[] = [];
-  let i = 0;
-  let j = 0;
   let addedCount = 0;
   let removedCount = 0;
   let unchangedCount = 0;
 
-  while (i < n && j < m) {
-    if (linesA[i] === linesB[j]) {
-      entries.push({
-        kind: 'equal',
-        text: linesA[i],
-        leftLineNumber: i + 1,
-        rightLineNumber: j + 1,
-      });
-      unchangedCount++;
-      i++;
-      j++;
-    } else if (dp[i + 1][j] >= dp[i][j + 1]) {
-      entries.push({
-        kind: 'removed',
-        text: linesA[i],
-        leftLineNumber: i + 1,
-        rightLineNumber: null,
-      });
-      removedCount++;
-      i++;
+  for (let p = 0; p < prefixLen; p++) {
+    entries.push({
+      kind: 'equal',
+      text: linesA[p],
+      leftLineNumber: p + 1,
+      rightLineNumber: p + 1,
+    });
+    unchangedCount++;
+  }
+
+  const midAEnd = n - suffixLen;
+  const midBEnd = m - suffixLen;
+  const midN = midAEnd - prefixLen;
+  const midM = midBEnd - prefixLen;
+
+  if (midN > 0 || midM > 0) {
+    if (midN * midM <= MAX_DIFF_DP_CELLS) {
+      const dp: Uint32Array[] = Array.from({ length: midN + 1 }, () => new Uint32Array(midM + 1));
+
+      for (let i = midN - 1; i >= 0; i--) {
+        for (let j = midM - 1; j >= 0; j--) {
+          if (linesA[prefixLen + i] === linesB[prefixLen + j]) {
+            dp[i][j] = 1 + dp[i + 1][j + 1];
+          } else {
+            dp[i][j] = dp[i + 1][j] >= dp[i][j + 1] ? dp[i + 1][j] : dp[i][j + 1];
+          }
+        }
+      }
+
+      let i = 0;
+      let j = 0;
+      while (i < midN && j < midM) {
+        if (linesA[prefixLen + i] === linesB[prefixLen + j]) {
+          entries.push({
+            kind: 'equal',
+            text: linesA[prefixLen + i],
+            leftLineNumber: prefixLen + i + 1,
+            rightLineNumber: prefixLen + j + 1,
+          });
+          unchangedCount++;
+          i++;
+          j++;
+        } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+          entries.push({
+            kind: 'removed',
+            text: linesA[prefixLen + i],
+            leftLineNumber: prefixLen + i + 1,
+            rightLineNumber: null,
+          });
+          removedCount++;
+          i++;
+        } else {
+          entries.push({
+            kind: 'added',
+            text: linesB[prefixLen + j],
+            leftLineNumber: null,
+            rightLineNumber: prefixLen + j + 1,
+          });
+          addedCount++;
+          j++;
+        }
+      }
+
+      while (i < midN) {
+        entries.push({
+          kind: 'removed',
+          text: linesA[prefixLen + i],
+          leftLineNumber: prefixLen + i + 1,
+          rightLineNumber: null,
+        });
+        removedCount++;
+        i++;
+      }
+
+      while (j < midM) {
+        entries.push({
+          kind: 'added',
+          text: linesB[prefixLen + j],
+          leftLineNumber: null,
+          rightLineNumber: prefixLen + j + 1,
+        });
+        addedCount++;
+        j++;
+      }
     } else {
-      entries.push({
-        kind: 'added',
-        text: linesB[j],
-        leftLineNumber: null,
-        rightLineNumber: j + 1,
-      });
-      addedCount++;
-      j++;
+      // Bounded O(N + M) lookahead diff when middle slice exceeds DP cell budget
+      let i = prefixLen;
+      let j = prefixLen;
+      while (i < midAEnd && j < midBEnd) {
+        if (linesA[i] === linesB[j]) {
+          entries.push({
+            kind: 'equal',
+            text: linesA[i],
+            leftLineNumber: i + 1,
+            rightLineNumber: j + 1,
+          });
+          unchangedCount++;
+          i++;
+          j++;
+          continue;
+        }
+
+        let matchOffsetA = -1;
+        let matchOffsetB = -1;
+        const maxLookA = Math.min(LARGE_DIFF_LOOKAHEAD, midAEnd - i);
+        const maxLookB = Math.min(LARGE_DIFF_LOOKAHEAD, midBEnd - j);
+
+        for (let k = 1; k < Math.max(maxLookA, maxLookB); k++) {
+          if (k < maxLookB && linesA[i] === linesB[j + k]) {
+            matchOffsetB = k;
+            break;
+          }
+          if (k < maxLookA && linesA[i + k] === linesB[j]) {
+            matchOffsetA = k;
+            break;
+          }
+        }
+
+        if (matchOffsetB > 0) {
+          for (let k = 0; k < matchOffsetB; k++) {
+            entries.push({
+              kind: 'added',
+              text: linesB[j + k],
+              leftLineNumber: null,
+              rightLineNumber: j + k + 1,
+            });
+            addedCount++;
+          }
+          j += matchOffsetB;
+        } else if (matchOffsetA > 0) {
+          for (let k = 0; k < matchOffsetA; k++) {
+            entries.push({
+              kind: 'removed',
+              text: linesA[i + k],
+              leftLineNumber: i + k + 1,
+              rightLineNumber: null,
+            });
+            removedCount++;
+          }
+          i += matchOffsetA;
+        } else {
+          entries.push({
+            kind: 'removed',
+            text: linesA[i],
+            leftLineNumber: i + 1,
+            rightLineNumber: null,
+          });
+          entries.push({
+            kind: 'added',
+            text: linesB[j],
+            leftLineNumber: null,
+            rightLineNumber: j + 1,
+          });
+          removedCount++;
+          addedCount++;
+          i++;
+          j++;
+        }
+      }
+
+      while (i < midAEnd) {
+        entries.push({
+          kind: 'removed',
+          text: linesA[i],
+          leftLineNumber: i + 1,
+          rightLineNumber: null,
+        });
+        removedCount++;
+        i++;
+      }
+
+      while (j < midBEnd) {
+        entries.push({
+          kind: 'added',
+          text: linesB[j],
+          leftLineNumber: null,
+          rightLineNumber: j + 1,
+        });
+        addedCount++;
+        j++;
+      }
     }
   }
 
-  while (i < n) {
+  for (let s = 0; s < suffixLen; s++) {
+    const idxA = midAEnd + s;
+    const idxB = midBEnd + s;
     entries.push({
-      kind: 'removed',
-      text: linesA[i],
-      leftLineNumber: i + 1,
-      rightLineNumber: null,
+      kind: 'equal',
+      text: linesA[idxA],
+      leftLineNumber: idxA + 1,
+      rightLineNumber: idxB + 1,
     });
-    removedCount++;
-    i++;
-  }
-
-  while (j < m) {
-    entries.push({
-      kind: 'added',
-      text: linesB[j],
-      leftLineNumber: null,
-      rightLineNumber: j + 1,
-    });
-    addedCount++;
-    j++;
+    unchangedCount++;
   }
 
   const totalUnique = unchangedCount + addedCount + removedCount;

@@ -93,11 +93,12 @@ export function renderTypedSignatureToPngBlob(
 
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
+      releaseCanvasMemory(canvas);
       if (!blob || blob.size === 0) {
         reject(new Error('Failed to render typed signature image.'));
         return;
       }
-      resolve({ blob, width: canvas.width, height: canvas.height });
+      resolve({ blob, width: 640, height: 180 });
     }, 'image/png');
   });
 }
@@ -133,6 +134,7 @@ export async function normalizeUploadedSignatureToPng(
 
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
+      releaseCanvasMemory(canvas);
       if (!blob || blob.size === 0) {
         reject(new Error('Failed to normalize signature image.'));
         return;
@@ -200,7 +202,7 @@ export async function applySignatureToPdf(params: {
   } = params;
 
   onProgress?.(20);
-  const { PDFDocument } = await import('pdf-lib');
+  const { PDFDocument, degrees } = await import('pdf-lib');
   const doc = await PDFDocument.load(pdf.bytes);
   const pageCount = doc.getPageCount();
   if (placement.pageNumber < 1 || placement.pageNumber > pageCount) {
@@ -213,21 +215,37 @@ export async function applySignatureToPdf(params: {
 
   const page = doc.getPage(placement.pageNumber - 1);
   const { width: pageW, height: pageH } = page.getSize();
+  const angle = ((page.getRotation().angle % 360) + 360) % 360;
+  const visW = angle === 90 || angle === 270 ? pageH : pageW;
+  const visH = angle === 90 || angle === 270 ? pageW : pageH;
 
   const sigAspect = Math.max(0.1, signatureWidth / Math.max(1, signatureHeight));
-  const drawW = Math.max(10, placement.widthPct * pageW);
+  const drawW = Math.max(10, placement.widthPct * visW);
   const drawH = drawW / sigAspect;
 
-  const drawX = Math.max(0, Math.min(pageW - drawW, placement.xPct * pageW));
-  // PDF coordinates originate from bottom-left
-  const topY = Math.max(0, Math.min(pageH - drawH, placement.yPct * pageH));
-  const drawY = Math.max(0, pageH - topY - drawH);
+  const visX = Math.max(0, Math.min(visW - drawW, placement.xPct * visW));
+  const visTopY = Math.max(0, Math.min(visH - drawH, placement.yPct * visH));
+  const visBottomY = Math.max(0, visH - visTopY - drawH);
+
+  let drawX = visX;
+  let drawY = visBottomY;
+  if (angle === 90) {
+    drawX = visTopY + drawH;
+    drawY = visX;
+  } else if (angle === 180) {
+    drawX = pageW - visX;
+    drawY = visTopY + drawH;
+  } else if (angle === 270) {
+    drawX = pageW - visTopY - drawH;
+    drawY = pageH - visX;
+  }
 
   page.drawImage(embeddedSig, {
     x: drawX,
     y: drawY,
     width: drawW,
     height: drawH,
+    ...(angle !== 0 ? { rotate: degrees(angle) } : {}),
   });
 
   onProgress?.(85);

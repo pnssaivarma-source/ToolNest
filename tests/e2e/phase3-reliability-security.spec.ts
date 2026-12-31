@@ -59,7 +59,7 @@ test.describe('Phase 3 Reliability, Security Headers, Lazy Loading & Unicode PDF
 
     // 2. Verify homepage does NOT eagerly fetch heavy OCR, ONNX, HEIC, or PDF.js bundles
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'ToolNest Platform', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'ToolSpear Platform', exact: true })).toBeVisible();
     const loadedUrls = await page.evaluate(() =>
       performance.getEntriesByType('resource').map((r) => r.name),
     );
@@ -74,7 +74,7 @@ test.describe('Phase 3 Reliability, Security Headers, Lazy Loading & Unicode PDF
     await page.goto('/invoice-generator');
     await expect(page.locator('html')).toHaveAttribute('data-app-ready', 'true');
     await expect(page.getByRole('heading', { name: 'Invoice Generator', exact: true })).toBeVisible();
-    await page.getByLabel('Business Name *').fill('ToolNest International');
+    await page.getByLabel('Business Name *').fill('ToolSpear International');
     await page.getByLabel('Customer Name *').fill('Priya & Klaus');
     await page.getByLabel('Invoice Number *').fill('INV-UNI-01');
     await page.getByLabel('Currency').selectOption('INR');

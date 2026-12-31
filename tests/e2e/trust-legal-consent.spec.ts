@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 
 const TRUST_ROUTES = [
-  { path: '/about', heading: 'About ToolNest', titlePart: 'About ToolNest' },
-  { path: '/contact', heading: 'Contact ToolNest', titlePart: 'Contact ToolNest' },
+  { path: '/about', heading: 'About ToolSpear', titlePart: 'About ToolSpear' },
+  { path: '/contact', heading: 'Contact ToolSpear', titlePart: 'Contact ToolSpear' },
   { path: '/privacy-policy', heading: 'Privacy Policy', titlePart: 'Privacy Policy' },
   { path: '/terms', heading: 'Terms and Conditions', titlePart: 'Terms and Conditions' },
   { path: '/cookie-policy', heading: 'Cookie Policy', titlePart: 'Cookie Policy' },
@@ -46,7 +46,7 @@ test.describe('Phase 2 Trust Pages, Footer & Cookie Consent E2E', () => {
 
     // Banner must render as a bottom overlay without covering topbar, H1, or hero search
     const topbarBox = await page.locator('.topbar').boundingBox();
-    const h1Box = await page.getByRole('heading', { name: 'ToolNest Platform', exact: true }).boundingBox();
+    const h1Box = await page.getByRole('heading', { name: 'ToolSpear Platform', exact: true }).boundingBox();
     const searchBox = await page.getByPlaceholder('Find a tool or operation (e.g. compress image, merge PDF, JSON to CSV)...').boundingBox();
     const bannerBox = await banner.boundingBox();
     expect(topbarBox && h1Box && searchBox && bannerBox).toBeTruthy();
@@ -55,7 +55,7 @@ test.describe('Phase 2 Trust Pages, Footer & Cookie Consent E2E', () => {
     expect(bannerBox!.y).toBeGreaterThanOrEqual(searchBox!.y + searchBox!.height);
 
     // Optional categories blocked prior to consent
-    const preConsentState = await page.evaluate(() => window.__toolnestConsentState);
+    const preConsentState = await page.evaluate(() => window.__toolspearConsentState);
     expect(preConsentState?.analytics).toBe(false);
     expect(preConsentState?.advertising).toBe(false);
 
@@ -72,7 +72,7 @@ test.describe('Phase 2 Trust Pages, Footer & Cookie Consent E2E', () => {
     await expect(dialog).toBeHidden();
     await expect(banner).toBeVisible();
     const rawStoredAfterClose = await page.evaluate(() =>
-      window.localStorage.getItem('toolnest-consent-v1'),
+      window.localStorage.getItem('toolspear-consent-v1'),
     );
     expect(rawStoredAfterClose).toBeNull();
 
@@ -83,8 +83,8 @@ test.describe('Phase 2 Trust Pages, Footer & Cookie Consent E2E', () => {
     await expect(page.locator('html')).toHaveAttribute('data-app-ready', 'true');
     await expect(banner).toBeHidden();
     const afterReject = await page.evaluate(() => ({
-      stored: JSON.parse(window.localStorage.getItem('toolnest-consent-v1') || '{}'),
-      runtime: window.__toolnestConsentState,
+      stored: JSON.parse(window.localStorage.getItem('toolspear-consent-v1') || '{}'),
+      runtime: window.__toolspearConsentState,
     }));
     expect(afterReject.stored.status).toBe('rejected_optional');
     expect(afterReject.stored.preferences.analytics).toBe(false);
@@ -112,8 +112,8 @@ test.describe('Phase 2 Trust Pages, Footer & Cookie Consent E2E', () => {
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-app-ready', 'true');
     const afterCustom = await page.evaluate(() => ({
-      stored: JSON.parse(window.localStorage.getItem('toolnest-consent-v1') || '{}'),
-      runtime: window.__toolnestConsentState,
+      stored: JSON.parse(window.localStorage.getItem('toolspear-consent-v1') || '{}'),
+      runtime: window.__toolspearConsentState,
     }));
     expect(afterCustom.stored.status).toBe('custom');
     expect(afterCustom.stored.preferences.analytics).toBe(true);
@@ -124,7 +124,7 @@ test.describe('Phase 2 Trust Pages, Footer & Cookie Consent E2E', () => {
     // 6. Accept All via Footer -> Cookie Settings
     await page.getByTestId('footer-cookie-settings-btn').click();
     await page.getByTestId('consent-modal-accept-btn').click();
-    const afterAccept = await page.evaluate(() => window.__toolnestConsentState);
+    const afterAccept = await page.evaluate(() => window.__toolspearConsentState);
     expect(afterAccept?.status).toBe('accepted_all');
     expect(afterAccept?.analytics).toBe(true);
     expect(afterAccept?.advertising).toBe(true);
@@ -132,11 +132,11 @@ test.describe('Phase 2 Trust Pages, Footer & Cookie Consent E2E', () => {
     // 7. Navigate through all Footer links & direct URL refresh on every Trust/Legal route
     await footer.getByRole('link', { name: 'About Us' }).click();
     await expect(page).toHaveURL(/\/about$/);
-    await expect(page.getByRole('heading', { name: 'About ToolNest', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'About ToolSpear', exact: true })).toBeVisible();
 
     await footer.getByRole('link', { name: 'Contact Us' }).click();
     await expect(page).toHaveURL(/\/contact$/);
-    await expect(page.getByRole('heading', { name: 'Contact ToolNest', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Contact ToolSpear', exact: true })).toBeVisible();
     await expect(page.getByTestId('contact-config-notice')).toBeVisible();
 
     await footer.getByRole('link', { name: 'Privacy Policy' }).click();

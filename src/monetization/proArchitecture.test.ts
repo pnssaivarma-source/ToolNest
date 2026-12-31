@@ -6,7 +6,7 @@ import {
   shouldRenderAdContainersForPlan,
 } from './proArchitecture';
 
-describe('Phase 4 Advertisement Readiness & ToolNest Pro Architecture', () => {
+describe('Phase 4 Advertisement Readiness & ToolSpear Pro Architecture', () => {
   it('excludes ad containers from legal, error, internal, and Pro pages', () => {
     expect(isRouteEligibleForAdSlot('/')).toBe(true);
     expect(isRouteEligibleForAdSlot('/pdf-merge')).toBe(true);

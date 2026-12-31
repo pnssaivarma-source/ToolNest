@@ -531,7 +531,11 @@ export async function applyPdfRedactions(
         continue;
       }
 
-      const origSize = srcDoc.getPage(pageNum - 1).getSize();
+      const srcPage = srcDoc.getPage(pageNum - 1);
+      const origSize = srcPage.getSize();
+      const angle = ((srcPage.getRotation().angle % 360) + 360) % 360;
+      const targetW = angle === 90 || angle === 270 ? origSize.height : origSize.width;
+      const targetH = angle === 90 || angle === 270 ? origSize.width : origSize.height;
       const rendered = await renderPdfPage(opened.doc, pageNum, {
         scale,
         background: '#ffffff',
@@ -558,12 +562,12 @@ export async function applyPdfRedactions(
       releaseCanvasMemory(rendered.canvas);
       const pngBytes = new Uint8Array(await readBlobAsArrayBuffer(pngBlob));
       const embedded = await outDoc.embedPng(pngBytes);
-      const newPage = outDoc.addPage([origSize.width, origSize.height]);
+      const newPage = outDoc.addPage([targetW, targetH]);
       newPage.drawImage(embedded, {
         x: 0,
         y: 0,
-        width: origSize.width,
-        height: origSize.height,
+        width: targetW,
+        height: targetH,
       });
     }
 

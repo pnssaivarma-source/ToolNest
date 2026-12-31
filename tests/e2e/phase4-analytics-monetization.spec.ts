@@ -31,8 +31,8 @@ test.describe('Phase 4 Analytics, Consent, Ad Readiness & Pro Architecture E2E',
     await dl1Promise;
 
     const preConsentTelemetry = await page.evaluate(() => ({
-      storage: window.localStorage.getItem('toolnest-analytics-agg-v1'),
-      events: window.__toolnestAnalyticsEvents ?? [],
+      storage: window.localStorage.getItem('toolspear-analytics-agg-v1'),
+      events: window.__toolspearAnalyticsEvents ?? [],
     }));
     expect(preConsentTelemetry.storage).toBeNull();
     expect(preConsentTelemetry.events).toEqual([]);
@@ -82,7 +82,7 @@ test.describe('Phase 4 Analytics, Consent, Ad Readiness & Pro Architecture E2E',
     await expect(page.getByRole('alert')).toBeVisible();
 
     const unitSessionEvents = await page.evaluate(
-      () => (window.__toolnestAnalyticsEvents || []).map((e) => e.event),
+      () => (window.__toolspearAnalyticsEvents || []).map((e) => e.event),
     );
     expect(unitSessionEvents).toContain('page_view');
     expect(unitSessionEvents).toContain('tool_opened');
@@ -107,8 +107,8 @@ test.describe('Phase 4 Analytics, Consent, Ad Readiness & Pro Architecture E2E',
     await dl2Promise;
 
     const afterConsented = await page.evaluate(() => ({
-      rawStorage: window.localStorage.getItem('toolnest-analytics-agg-v1') || '',
-      events: window.__toolnestAnalyticsEvents || [],
+      rawStorage: window.localStorage.getItem('toolspear-analytics-agg-v1') || '',
+      events: window.__toolspearAnalyticsEvents || [],
     }));
 
     expect(afterConsented.rawStorage.length).toBeGreaterThan(20);
@@ -138,9 +138,9 @@ test.describe('Phase 4 Analytics, Consent, Ad Readiness & Pro Architecture E2E',
     await page.getByTestId('consent-modal-reject-btn').click();
 
     const afterRevoke = await page.evaluate(() => ({
-      rawStorage: window.localStorage.getItem('toolnest-analytics-agg-v1'),
-      events: window.__toolnestAnalyticsEvents || [],
-      state: window.__toolnestConsentState,
+      rawStorage: window.localStorage.getItem('toolspear-analytics-agg-v1'),
+      events: window.__toolspearAnalyticsEvents || [],
+      state: window.__toolspearConsentState,
     }));
     expect(afterRevoke.state?.analytics).toBe(false);
     expect(afterRevoke.rawStorage).toBeNull();

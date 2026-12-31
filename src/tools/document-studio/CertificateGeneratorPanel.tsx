@@ -20,7 +20,7 @@ const INITIAL_CERTIFICATE: CertificateData = {
   recipientName: 'Alex Morgan',
   achievementTitle: 'Full-Stack Web Engineering Excellence',
   subtitle: 'For completing 120 hours of applied system design, security, and frontend architecture.',
-  issuerOrganization: 'ToolNest Academy',
+  issuerOrganization: 'ToolSpear Academy',
   issueDate: 'December 2026',
   signatoryName: 'Dr. Elena Rostova',
   signatoryRole: 'Program Director',
@@ -281,9 +281,9 @@ export function CertificateGeneratorPanel() {
             <div style={{ color: data.accentHex, fontWeight: 700, letterSpacing: '0.1em', fontSize: '0.82rem' }}>
               {(data.issuerOrganization || 'ISSUING ORGANIZATION').toUpperCase()}
             </div>
-            <h3 style={{ margin: '10px 0 8px', fontSize: '1.35rem', letterSpacing: '0.04em' }}>
+            <h2 style={{ margin: '10px 0 8px', fontSize: '1.35rem', letterSpacing: '0.04em' }}>
               CERTIFICATE OF ACHIEVEMENT
-            </h3>
+            </h2>
             <p style={{ margin: '4px 0', fontStyle: 'italic', color: '#475569', fontSize: '0.9rem' }}>
               This certificate is proudly presented to
             </p>

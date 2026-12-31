@@ -359,7 +359,7 @@ export const DOCUMENT_STUDIO_OPS: StudioOperationMeta[] = [
     shortDescription: 'Design landscape completion/award certificates with custom seals, signatures, live preview, and PDF export.',
     keywords: ['certificate', 'award', 'diploma', 'completion', 'training', 'pdf'],
     badge: 'Award',
-    supportedFormats: 'Recipient details -> Landscape Certificate PNG/PDF',
+    supportedFormats: 'Recipient details -> Landscape Certificate PDF',
     privacyNote: 'Generated locally via Canvas2D and pdf-lib.',
   },
   {

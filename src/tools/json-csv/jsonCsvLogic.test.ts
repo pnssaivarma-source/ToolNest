@@ -57,6 +57,39 @@ describe('convertJsonToCsv', () => {
     expect(convertJsonToCsv('123').ok).toBe(false);
     expect(convertJsonToCsv('[1, 2]').ok).toBe(false);
   });
+
+  it('neutralizes spreadsheet formula-injection prefixes by default while preserving numeric values', () => {
+    const input = JSON.stringify([
+      {
+        formula: '=SUM(A1:A2)',
+        plus: '+cmd|calc',
+        minusText: '-2+3',
+        at: '@SUM(1,2)',
+        tab: '\t=1',
+        cr: '\r=1',
+        balance: -42.5,
+      },
+    ]);
+
+    const protectedRes = convertJsonToCsv(input, ',');
+    expect(protectedRes.ok).toBe(true);
+    if (protectedRes.ok) {
+      expect(protectedRes.output).toContain("'=SUM(A1:A2)");
+      expect(protectedRes.output).toContain("'+cmd|calc");
+      expect(protectedRes.output).toContain("'-2+3");
+      expect(protectedRes.output).toContain("'@SUM(1,2)");
+      expect(protectedRes.output).toContain(`'\t=1`);
+      expect(protectedRes.output).toContain(`"'\r=1"`);
+      expect(protectedRes.output).toContain(',-42.5');
+    }
+
+    const rawRes = convertJsonToCsv(input, ',', false);
+    expect(rawRes.ok).toBe(true);
+    if (rawRes.ok) {
+      expect(rawRes.output).toContain('=SUM(A1:A2)');
+      expect(rawRes.output).not.toContain("'=SUM(A1:A2)");
+    }
+  });
 });
 
 describe('convertCsvToJson', () => {

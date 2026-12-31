@@ -29,7 +29,7 @@ declare global {
       ) => void;
     };
     plausible?: (eventName: string, options?: { props?: Record<string, unknown> }) => void;
-    __toolnestAnalyticsEvents?: Array<{
+    __toolspearAnalyticsEvents?: Array<{
       event: AnalyticsEventName;
       props: SanitizedAnalyticsProps;
       timestamp: string;
@@ -47,8 +47,8 @@ export function isAnalyticsConsentGranted(): boolean {
   if (typeof window === 'undefined') {
     return false;
   }
-  if (window.__toolnestConsentState) {
-    return Boolean(window.__toolnestConsentState.analytics);
+  if (window.__toolspearConsentState) {
+    return Boolean(window.__toolspearConsentState.analytics);
   }
   return hasCategoryConsent(readStoredConsent(), 'analytics');
 }
@@ -104,7 +104,7 @@ function forwardToExternalAnalytics(
         window.umami.track((defaults) => ({
           ...defaults,
           url: props.path ?? '/',
-          title: typeof document !== 'undefined' ? document.title : 'ToolNest',
+          title: typeof document !== 'undefined' ? document.title : 'ToolSpear',
         }));
       } else {
         window.umami.track(eventName, props as Record<string, unknown>);
@@ -132,16 +132,16 @@ export function trackAnalyticsEvent(
   recordAggregatedEvent(eventName, sanitizedProps);
 
   if (typeof window !== 'undefined') {
-    if (!Array.isArray(window.__toolnestAnalyticsEvents)) {
-      window.__toolnestAnalyticsEvents = [];
+    if (!Array.isArray(window.__toolspearAnalyticsEvents)) {
+      window.__toolspearAnalyticsEvents = [];
     }
-    window.__toolnestAnalyticsEvents.push({
+    window.__toolspearAnalyticsEvents.push({
       event: eventName,
       props: sanitizedProps,
       timestamp: new Date().toISOString(),
     });
-    if (window.__toolnestAnalyticsEvents.length > 200) {
-      window.__toolnestAnalyticsEvents.shift();
+    if (window.__toolspearAnalyticsEvents.length > 200) {
+      window.__toolspearAnalyticsEvents.shift();
     }
   }
 

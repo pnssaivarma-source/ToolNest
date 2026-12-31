@@ -17,7 +17,7 @@ import {
   trackToolProcessingSucceeded,
 } from '../../analytics/analyticsTracker';
 import { downloadBlob } from '../../utils/download';
-import { readBlobAsArrayBuffer } from '../../utils/fileValidation';
+import { assertSafeCanvasDimensions, releaseCanvasMemory, readBlobAsArrayBuffer } from '../../utils/fileValidation';
 import { validateImageFile } from '../image-converter/imageLogic';
 import {
   calculateInvoiceTotals,
@@ -89,20 +89,32 @@ export function InvoiceGenerator() {
         el.onerror = () => reject(new Error('Unable to decode logo image.'));
         el.src = tempUrl;
       });
+      assertSafeCanvasDimensions(
+        Math.max(1, img.naturalWidth),
+        Math.max(1, img.naturalHeight),
+        'Invoice logo',
+      );
       const canvas = document.createElement('canvas');
       canvas.width = Math.max(1, img.naturalWidth);
       canvas.height = Math.max(1, img.naturalHeight);
       const ctx = canvas.getContext('2d');
-      if (!ctx) throw new Error('Canvas 2D context unavailable.');
-      ctx.drawImage(img, 0, 0);
+      if (!ctx) {
+        releaseCanvasMemory(canvas);
+        throw new Error('Canvas 2D context unavailable.');
+      }
+      try {
+        ctx.drawImage(img, 0, 0);
 
-      const blob = await new Promise<Blob>((resolve, reject) => {
-        canvas.toBlob((b) => {
-          if (!b) reject(new Error('Failed to encode logo PNG.'));
-          else resolve(b);
-        }, 'image/png');
-      });
-      return new Uint8Array(await readBlobAsArrayBuffer(blob));
+        const blob = await new Promise<Blob>((resolve, reject) => {
+          canvas.toBlob((b) => {
+            if (!b) reject(new Error('Failed to encode logo PNG.'));
+            else resolve(b);
+          }, 'image/png');
+        });
+        return new Uint8Array(await readBlobAsArrayBuffer(blob));
+      } finally {
+        releaseCanvasMemory(canvas);
+      }
     } finally {
       URL.revokeObjectURL(tempUrl);
     }

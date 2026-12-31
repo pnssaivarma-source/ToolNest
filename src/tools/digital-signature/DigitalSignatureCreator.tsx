@@ -82,6 +82,7 @@ export function DigitalSignatureCreator() {
     error,
   });
   const isDrawingRef = useRef<boolean>(false);
+  const drawGenerationRef = useRef<number>(0);
   const sigUploadRef = useRef<HTMLInputElement | null>(null);
   const pdfUploadRef = useRef<HTMLInputElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -155,7 +156,9 @@ export function DigitalSignatureCreator() {
   function handleDrawEnd() {
     if (!isDrawingRef.current || !drawCanvasRef.current) return;
     isDrawingRef.current = false;
+    const gen = drawGenerationRef.current;
     drawCanvasRef.current.toBlob((blob) => {
+      if (gen !== drawGenerationRef.current) return;
       if (blob && blob.size > 0 && drawCanvasRef.current) {
         setNewSignature(
           blob,
@@ -167,6 +170,8 @@ export function DigitalSignatureCreator() {
   }
 
   function handleClearDraw() {
+    drawGenerationRef.current++;
+    isDrawingRef.current = false;
     const canvas = drawCanvasRef.current;
     if (canvas) {
       const ctx = canvas.getContext('2d');

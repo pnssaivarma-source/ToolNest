@@ -204,16 +204,20 @@ export function PdfDocumentOpsPanel({ operationId }: PdfDocumentOpsPanelProps) {
   async function handleLogoUpload(files: FileList | null) {
     if (!files || files.length === 0) return;
     const f = files[0];
-    const check = await validateImageFile(f);
-    if (!check.ok || (check.info.detectedFormat !== 'image/png' && check.info.detectedFormat !== 'image/jpeg')) {
-      setError('Watermark logo must be a valid PNG or JPEG image.');
-      return;
+    try {
+      const check = await validateImageFile(f);
+      if (!check.ok || (check.info.detectedFormat !== 'image/png' && check.info.detectedFormat !== 'image/jpeg')) {
+        setError('Watermark logo must be a valid PNG or JPEG image.');
+        return;
+      }
+      const bytes = new Uint8Array(await readBlobAsArrayBuffer(f));
+      setWmLogoBytes(bytes);
+      setWmLogoMime(check.info.detectedFormat);
+      setWmLogoName(f.name);
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to read watermark logo file.');
     }
-    const bytes = new Uint8Array(await readBlobAsArrayBuffer(f));
-    setWmLogoBytes(bytes);
-    setWmLogoMime(check.info.detectedFormat);
-    setWmLogoName(f.name);
-    setError(null);
   }
 
   async function handleRun() {
@@ -293,6 +297,15 @@ export function PdfDocumentOpsPanel({ operationId }: PdfDocumentOpsPanelProps) {
         suffix = 'booklet';
         summary = `Created ${res.spreads.length} saddle-stitch 2-up spread(s) on ${bookletSheet.toUpperCase()} Landscape.`;
       } else {
+        if (
+          formFields.length === 0 &&
+          flatStamps.every((s) => !s.text.trim())
+        ) {
+          setError('Add at least one text overlay on a page before exporting.');
+          setIsProcessing(false);
+          setStatusMessage('');
+          return;
+        }
         outBytes = await fillPdfFormFields(pdf.bytes, formFields, flattenForm, flatStamps);
         suffix = flattenForm ? 'filled-flattened' : 'filled';
         summary =
@@ -336,10 +349,22 @@ export function PdfDocumentOpsPanel({ operationId }: PdfDocumentOpsPanelProps) {
     setOutputSummary('');
     setFormFields([]);
     setFlatStamps([]);
+    setMeta({
+      title: '',
+      author: '',
+      subject: '',
+      keywords: '',
+      creator: '',
+      producer: '',
+      pageCount: 0,
+    });
+    setWmLogoBytes(null);
+    setWmLogoName('');
     setError(null);
     setProgress(null);
     setStatusMessage('');
     if (fileInputRef.current) fileInputRef.current.value = '';
+    if (logoInputRef.current) logoInputRef.current.value = '';
   }
 
   const bookletSpreads = pdf && operationId === 'pdf-booklet' ? computeBookletSpreads(pdf.pageCount) : [];
@@ -529,7 +554,10 @@ export function PdfDocumentOpsPanel({ operationId }: PdfDocumentOpsPanelProps) {
                   type="file"
                   accept="image/png,image/jpeg"
                   hidden
-                  onChange={(e) => void handleLogoUpload(e.target.files)}
+                  onChange={(e) => {
+                    void handleLogoUpload(e.target.files);
+                    e.target.value = '';
+                  }}
                 />
               </div>
             )}

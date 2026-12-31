@@ -68,13 +68,13 @@ test.describe('Technical SEO, Real URL Routing, 404 & Sitemap/Robots E2E', () =>
 
       const ogTitleMatch = html.match(/<meta property="og:title" content="([^"]+)"/i);
       const expectedOgTitle =
-        route.path === '/' ? 'ToolNest - Free Online Tools' : titleMatch![1];
+        route.path === '/' ? 'ToolSpear - Free Online Tools' : titleMatch![1];
       expect(ogTitleMatch?.[1], `${route.path} og:title mismatch`).toBe(expectedOgTitle);
       if (route.path === '/') {
         expect(html).toContain(
           '<meta property="og:description" content="Free tools for images, PDFs, documents and more."',
         );
-        expect(html).toContain('<meta name="twitter:title" content="ToolNest - Free Online Tools"');
+        expect(html).toContain('<meta name="twitter:title" content="ToolSpear - Free Online Tools"');
         expect(html).toContain(
           '<meta name="twitter:description" content="Free tools for images, PDFs, documents and more."',
         );
@@ -192,7 +192,7 @@ test.describe('Technical SEO, Real URL Routing, 404 & Sitemap/Robots E2E', () =>
     await expect(page.locator('meta[name="twitter:title"]')).toHaveCount(1);
     await expect(page.locator('meta[name="twitter:description"]')).toHaveCount(1);
     await expect(page.locator('meta[name="twitter:image"]')).toHaveCount(1);
-    expect(await page.locator('meta[property="og:title"]').getAttribute('content')).toBe('ToolNest - Free Online Tools');
+    expect(await page.locator('meta[property="og:title"]').getAttribute('content')).toBe('ToolSpear - Free Online Tools');
     expect(await page.locator('meta[property="og:description"]').getAttribute('content')).toBe('Free tools for images, PDFs, documents and more.');
     expect(await page.locator('meta[property="og:image"]').getAttribute('content')).toMatch(/^https?:\/\/.+\/og-image\.png$/);
     expect(await page.locator('meta[name="twitter:image"]').getAttribute('content')).toMatch(/^https?:\/\/.+\/og-image\.png$/);

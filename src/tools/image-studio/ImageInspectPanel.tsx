@@ -15,6 +15,7 @@ import { downloadBlob } from '../../utils/download';
 import {
   formatFileSize,
   readBlobAsArrayBuffer,
+  sanitizeZipEntryName,
   stripFileExtension,
 } from '../../utils/fileValidation';
 import { loadImageDimensions, validateImageFile } from '../image-converter/imageLogic';
@@ -73,7 +74,7 @@ export function ImageInspectPanel({ operationId }: ImageInspectPanelProps) {
   const [sheetThumbH, setSheetThumbH] = useState(180);
   const [sheetBg, setSheetBg] = useState('#ffffff');
   const [sheetLabels, setSheetLabels] = useState(true);
-  const [sheetTitle, setSheetTitle] = useState('ToolNest Contact Sheet');
+  const [sheetTitle, setSheetTitle] = useState('ToolSpear Contact Sheet');
   const [sheetOutputBlob, setSheetOutputBlob] = useState<Blob | null>(null);
   const [sheetOutputType, setSheetOutputType] = useState<'png' | 'pdf'>('png');
   const [sheetPreviewUrl, setSheetPreviewUrl] = useState<string | null>(null);
@@ -138,20 +139,24 @@ export function ImageInspectPanel({ operationId }: ImageInspectPanelProps) {
 
     if (operationId === 'contact-sheet') {
       const nextItems: ContactSheetItem[] = [];
-      for (const f of Array.from(fileList)) {
-        const valid = await validateImageFile(f);
-        if (!valid.ok) {
-          nextItems.forEach((it) => URL.revokeObjectURL(it.previewUrl));
-          setError(valid.error);
-          return;
+      try {
+        for (const f of Array.from(fileList)) {
+          const valid = await validateImageFile(f);
+          if (!valid.ok) {
+            throw new Error(valid.error);
+          }
+          const meta = await loadImageDimensions(f);
+          nextItems.push({
+            name: f.name,
+            previewUrl: meta.previewUrl,
+            width: meta.width,
+            height: meta.height,
+          });
         }
-        const meta = await loadImageDimensions(f);
-        nextItems.push({
-          name: f.name,
-          previewUrl: meta.previewUrl,
-          width: meta.width,
-          height: meta.height,
-        });
+      } catch (err) {
+        nextItems.forEach((it) => URL.revokeObjectURL(it.previewUrl));
+        setError(err instanceof Error ? err.message : 'Unable to load contact sheet image.');
+        return;
       }
       setSheetOutputBlob(null);
       setSheetPreviewUrl((prev) => {
@@ -501,11 +506,31 @@ export function ImageInspectPanel({ operationId }: ImageInspectPanelProps) {
 
   async function handleHeicDownloadAllZip() {
     if (heicResults.length === 0) return;
-    const { default: JSZip } = await import('jszip');
-    const zip = new JSZip();
-    heicResults.forEach((r) => zip.file(r.filename, r.blob));
-    const blob = await zip.generateAsync({ type: 'blob' });
-    downloadBlob(blob, 'heic-converted-images.zip');
+    setError(null);
+    try {
+      const { default: JSZip } = await import('jszip');
+      const zip = new JSZip();
+      const used = new Set<string>();
+      heicResults.forEach((r) => {
+        const safeName = sanitizeZipEntryName(r.filename, 'image.png');
+        let name = safeName;
+        let idx = 2;
+        while (used.has(name)) {
+          const dot = safeName.lastIndexOf('.');
+          name =
+            dot > 0
+              ? `${safeName.slice(0, dot)}-${idx}${safeName.slice(dot)}`
+              : `${safeName}-${idx}`;
+          idx++;
+        }
+        used.add(name);
+        zip.file(name, r.blob);
+      });
+      const blob = await zip.generateAsync({ type: 'blob' });
+      downloadBlob(blob, 'heic-converted-images.zip');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to package converted HEIC ZIP.');
+    }
   }
 
   const centerPane = (
@@ -548,7 +573,13 @@ export function ImageInspectPanel({ operationId }: ImageInspectPanelProps) {
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
-                  onClick={() => setHeicFiles((prev) => prev.filter((_, i) => i !== idx))}
+                  onClick={() => {
+                    setHeicResults((prev) => {
+                      prev.forEach((r) => URL.revokeObjectURL(r.url));
+                      return [];
+                    });
+                    setHeicFiles((prev) => prev.filter((_, i) => i !== idx));
+                  }}
                 >
                   Remove
                 </button>
@@ -594,6 +625,11 @@ export function ImageInspectPanel({ operationId }: ImageInspectPanelProps) {
                     aria-label={`Remove ${it.name} from contact sheet`}
                     onClick={() => {
                       URL.revokeObjectURL(it.previewUrl);
+                      setSheetOutputBlob(null);
+                      setSheetPreviewUrl((prev) => {
+                        if (prev) URL.revokeObjectURL(prev);
+                        return null;
+                      });
                       setSheetItems((prev) => prev.filter((_, i) => i !== idx));
                     }}
                   >
@@ -930,8 +966,12 @@ export function ImageInspectPanel({ operationId }: ImageInspectPanelProps) {
                     type="button"
                     className="btn btn-secondary"
                     onClick={async () => {
-                      const blob = await buildPaletteCardPng(palette, singleFile?.name ?? 'Image');
-                      downloadBlob(blob, 'color-palette.png');
+                      try {
+                        const blob = await buildPaletteCardPng(palette, singleFile?.name ?? 'Image');
+                        downloadBlob(blob, 'color-palette.png');
+                      } catch (err) {
+                        setError(err instanceof Error ? err.message : 'Unable to export swatch PNG.');
+                      }
                     }}
                   >
                     <Download size={15} aria-hidden="true" />

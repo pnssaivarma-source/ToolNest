@@ -29,7 +29,7 @@ export function resolveRouteMetaForPath(pathname: string): ResolvedRouteMeta {
     return {
       path: '/',
       kind: 'home',
-      name: 'ToolNest',
+      name: 'ToolSpear',
       title: HOME_SEO.metaTitle,
       description: HOME_SEO.metaDescription,
       ogTitle: HOME_SEO.ogTitle,
@@ -59,7 +59,7 @@ export function resolveRouteMetaForPath(pathname: string): ResolvedRouteMeta {
     return {
       path: infoSeo.path,
       kind: 'info',
-      name: infoSeo.metaTitle.replace(/\s*\|\s*ToolNest$/i, '').trim(),
+      name: infoSeo.metaTitle.replace(/\s*\|\s*ToolSpear$/i, '').trim(),
       title: infoSeo.metaTitle,
       description: infoSeo.metaDescription,
       robots: 'index, follow',

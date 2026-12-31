@@ -9,7 +9,7 @@ export { buildSecurityHeaders };
 
 function staticPrerender404Plugin(securityHeaders: Record<string, string>): Plugin {
   return {
-    name: 'toolnest-preview-404',
+    name: 'toolspear-preview-404',
     configurePreviewServer(server) {
       server.middlewares.use((req, res, next) => {
         const rawUrl = req.url ?? '/';

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ShieldCheck, SlidersHorizontal, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SITE_CONFIG } from '../config/siteConfig';
@@ -77,11 +77,27 @@ export function CookiePreferencesDialog() {
 
   const [analyticsDraft, setAnalyticsDraft] = useState(false);
   const [advertisingDraft, setAdvertisingDraft] = useState(false);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (preferencesOpen) {
       setAnalyticsDraft(preferences.analytics);
       setAdvertisingDraft(preferences.advertising);
+      previousFocusRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      requestAnimationFrame(() => {
+        const container = dialogRef.current;
+        if (!container) return;
+        const firstFocusable = container.querySelector<HTMLElement>(
+          'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        );
+        firstFocusable?.focus();
+      });
+    } else if (previousFocusRef.current) {
+      const target = previousFocusRef.current;
+      previousFocusRef.current = null;
+      requestAnimationFrame(() => target.focus());
     }
   }, [preferencesOpen, preferences.analytics, preferences.advertising]);
 
@@ -90,6 +106,24 @@ export function CookiePreferencesDialog() {
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape') {
         closePreferencesWithoutConsent();
+        return;
+      }
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     }
     window.addEventListener('keydown', handleKeyDown);
@@ -111,6 +145,7 @@ export function CookiePreferencesDialog() {
       }}
     >
       <div
+        ref={dialogRef}
         className="cookie-modal"
         role="dialog"
         aria-modal="true"
@@ -155,8 +190,8 @@ export function CookiePreferencesDialog() {
             </div>
             <p className="cookie-category-desc">
               Required for core interface functionality including theme preference (
-              <code>toolnest-theme</code>) and remembering your consent choice (
-              <code>toolnest-consent-v1</code>). Cannot be disabled.
+              <code>toolspear-theme</code>) and remembering your consent choice (
+              <code>toolspear-consent-v1</code>). Cannot be disabled.
             </p>
           </div>
 

@@ -56,7 +56,7 @@ test.describe('PDF Merge & Split E2E', () => {
     const mergeDownloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Download PDF' }).click();
     const mergeDownload = await mergeDownloadPromise;
-    expect(mergeDownload.suggestedFilename()).toBe('toolnest-merged.pdf');
+    expect(mergeDownload.suggestedFilename()).toBe('toolspear-merged.pdf');
     const mergedPath = await mergeDownload.path();
     expect(mergedPath).toBeTruthy();
     if (mergedPath) {

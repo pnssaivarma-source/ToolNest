@@ -344,6 +344,8 @@ export async function runBackgroundSegmentation(
   fullMaskCtx.drawImage(maskCanvas, 0, 0, origW, origH);
 
   const fullMaskRgba = fullMaskCtx.getImageData(0, 0, origW, origH).data;
+  releaseCanvasMemory(maskCanvas);
+  releaseCanvasMemory(fullMaskCanvas);
   const alphaMask = new Uint8ClampedArray(origW * origH);
   for (let i = 0; i < alphaMask.length; i++) {
     alphaMask[i] = fullMaskRgba[i * 4];
@@ -420,6 +422,7 @@ export async function composeSegmentedPngBlob(
 
   return new Promise((resolve, reject) => {
     outCanvas.toBlob((blob) => {
+      releaseCanvasMemory(outCanvas);
       if (!blob || blob.size === 0) {
         reject(new Error('Failed to encode PNG output.'));
         return;

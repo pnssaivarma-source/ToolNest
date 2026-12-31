@@ -1,4 +1,4 @@
-# ToolNest Phase 4: Analytics, Consent Compliance, Pro Architecture & Monetization Plan
+# ToolSpear Phase 4: Analytics, Consent Compliance, Pro Architecture & Monetization Plan
 
 **Document Status:** Architecture & Integration Blueprint (Ads and Payments NOT Active)
 **Last Reviewed:** 2026-12-06
@@ -32,11 +32,11 @@
 ## 2. Consent, EEA/UK/Switzerland & IAB TCF v2.2 Requirements
 
 1. **Current Consent Behavior (`src/consent/`):**
-   - `essential`: Always active (`toolnest-theme`, `toolnest-consent-v1` with 180-day retention).
-   - `analytics`: Defaults to `false`. Blocks optional script injection and local telemetry aggregation (`toolnest-analytics-agg-v1`) until explicitly enabled. Revoking consent removes injected scripts and clears stored session aggregates immediately.
+   - `essential`: Always active (`toolspear-theme`, `toolspear-consent-v1` with 180-day retention).
+   - `analytics`: Defaults to `false`. Blocks optional script injection and local telemetry aggregation (`toolspear-analytics-agg-v1`) until explicitly enabled. Revoking consent removes injected scripts and clears stored session aggregates immediately.
    - `advertising`: Defaults to `false`. Controls future ad-tech script eligibility.
 2. **Critical Compliance Notice for Google Advertising:**
-   - ToolNest's custom consent banner handles pre-launch preferences cleanly, **but does NOT satisfy Google's certified CMP requirements**.
+   - ToolSpear's custom consent banner handles pre-launch preferences cleanly, **but does NOT satisfy Google's certified CMP requirements**.
    - Before activating Google AdSense or serving personalized/non-personalized Google ads to users in the **EEA, UK, or Switzerland**:
      1. Integrate a **Google-certified Consent Management Platform supporting IAB TCF v2.2** (such as Google AdSense's built-in Privacy & Messaging CMP, Cookiebot, Usercentrics, or Didomi).
      2. Implement **Google Consent Mode v2** default signals (`ad_storage`, `ad_user_data`, `ad_personalization`, `analytics_storage` defaulting to `'denied'` in EEA/UK/CH until CMP callback signals consent).
@@ -61,7 +61,7 @@ AdSense is **intentionally NOT installed** yet, and **no visible advertisement p
 
 ---
 
-## 4. ToolNest Pro Subscription & Business Partnership Roadmap
+## 4. ToolSpear Pro Subscription & Business Partnership Roadmap
 
 ### A. Subscriptions (`src/monetization/proArchitecture.ts`)
 - **Free Tier Preserved:** All 41 client-side tools remain fully accessible without accounts or paywalls.

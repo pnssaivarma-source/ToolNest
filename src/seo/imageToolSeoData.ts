@@ -5,11 +5,11 @@ export const IMAGE_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/image-converter',
     name: 'Image Converter',
     categoryLabel: 'Image Studio',
-    metaTitle: 'Image Converter Online — PNG, JPG & WebP | ToolNest',
+    metaTitle: 'Image Converter Online — PNG, JPG & WebP | ToolSpear',
     metaDescription:
-      'Convert images between PNG, JPEG, and WebP formats in batch directly in your browser. Preview before/after results and download individually or as a ZIP archive.',
+      'Convert PNG, JPEG, and WebP images in batch directly in your browser. Preview before/after results and download individually or as a ZIP.',
     intro:
-      'The ToolNest Image Converter lets you transform PNG, JPEG, and WebP images locally using your browser HTML5 Canvas encoder without uploading photos to remote servers.',
+      'The ToolSpear Image Converter lets you transform PNG, JPEG, and WebP images locally using your browser HTML5 Canvas encoder without uploading photos to remote servers.',
     steps: [
       'Drag and drop one or more PNG, JPEG, or WebP files into the Image Converter workspace.',
       'Select your desired output format (PNG, JPEG, or WebP) and adjust compression quality in the right settings panel.',
@@ -31,7 +31,7 @@ export const IMAGE_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
       'Supports valid PNG, JPEG, and WebP files up to 25 MB each and up to 8192 px per edge.',
       {
         q: 'How is transparency handled when converting PNG to JPEG?',
-        a: 'Because JPEG does not support alpha transparency, ToolNest fills transparent areas with a crisp white background automatically.',
+        a: 'Because JPEG does not support alpha transparency, ToolSpear fills transparent areas with a crisp white background automatically.',
       },
     ),
     relatedPaths: ['/image-compressor', '/image-resizer', '/heic-converter', '/image-cropper', '/image-studio'],
@@ -41,7 +41,7 @@ export const IMAGE_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/image-compressor',
     name: 'Image Compressor',
     categoryLabel: 'Image Studio',
-    metaTitle: 'Image Compressor Online — Shrink PNG, JPG & WebP | ToolNest',
+    metaTitle: 'Image Compressor Online — Shrink Images | ToolSpear',
     metaDescription:
       'Compress JPG, WebP, and PNG images locally with quality presets and instant before/after file size savings. Batch ZIP export supported.',
     intro:
@@ -77,7 +77,7 @@ export const IMAGE_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/image-resizer',
     name: 'Image Resizer',
     categoryLabel: 'Image Studio',
-    metaTitle: 'Image Resizer Online — Resize by Pixels or Percentage | ToolNest',
+    metaTitle: 'Image Resizer Online — Pixels or Percentage | ToolSpear',
     metaDescription:
       'Resize PNG, JPG, and WebP images to exact pixel width and height or quick percentage presets while maintaining aspect ratio locally in your browser.',
     intro:
@@ -113,7 +113,7 @@ export const IMAGE_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/heic-converter',
     name: 'HEIC Converter',
     categoryLabel: 'Image Studio',
-    metaTitle: 'HEIC Converter — Convert iPhone HEIC/HEIF to JPG or PNG | ToolNest',
+    metaTitle: 'HEIC Converter — iPhone HEIC to JPG or PNG | ToolSpear',
     metaDescription:
       'Convert Apple HEIC and HEIF photos into universal JPG or PNG files directly inside your browser with batch ZIP download.',
     intro:
@@ -132,14 +132,14 @@ export const IMAGE_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     ],
     supportedFormats: 'Input: HEIC / HEIF (.heic, .heif) -> Output: JPEG (.jpg) or PNG (.png).',
     privacyExplanation:
-      'Photos are decoded inside a local WebAssembly worker bundled with ToolNest. Your camera roll images never touch external servers.',
+      'Photos are decoded inside a local WebAssembly worker bundled with ToolSpear. Your camera roll images never touch external servers.',
     faqs: makeFaq(
       'HEIC Converter',
       'No. Conversion runs locally using bundled WASM decoding.',
       'Supports genuine HEIC/HEIF files up to 25 MB per photo.',
       {
         q: 'Why was my file rejected as invalid HEIC?',
-        a: 'ToolNest inspects binary ISO BMFF ftyp headers to catch renamed JPEG/text files masquerading with a .heic extension.',
+        a: 'ToolSpear inspects binary ISO BMFF ftyp headers to catch renamed JPEG/text files masquerading with a .heic extension.',
       },
     ),
     relatedPaths: ['/image-converter', '/image-compressor', '/image-metadata-inspector', '/image-to-pdf'],
@@ -149,7 +149,7 @@ export const IMAGE_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/image-cropper',
     name: 'Image Cropper',
     categoryLabel: 'Image Studio',
-    metaTitle: 'Image Cropper Online — Aspect Presets, Rotate & Flip | ToolNest',
+    metaTitle: 'Image Cropper Online — Crop, Rotate & Flip | ToolSpear',
     metaDescription:
       'Crop JPG, PNG, and WebP images with free selection or 1:1, 4:3, 16:9, and 3:2 presets. Rotate, flip horizontally/vertically, and preserve PNG transparency.',
     intro:
@@ -185,7 +185,7 @@ export const IMAGE_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/background-remover',
     name: 'Background Remover',
     categoryLabel: 'Image Studio',
-    metaTitle: 'Background Remover Online — Transparent PNG Cutout | ToolNest',
+    metaTitle: 'Background Remover Online — Transparent PNG | ToolSpear',
     metaDescription:
       'Remove photo backgrounds locally using MODNet neural segmentation in your browser. Export transparent PNGs or apply custom solid background colors.',
     intro:
@@ -221,7 +221,7 @@ export const IMAGE_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/image-watermark',
     name: 'Image Watermark',
     categoryLabel: 'Image Studio',
-    metaTitle: 'Image Watermark Tool — Add Text or Logo to Photos | ToolNest',
+    metaTitle: 'Image Watermark Tool — Text & Logo Stamp | ToolSpear',
     metaDescription:
       'Add customizable text or logo watermarks to single or batch images online. Adjust opacity, rotation, placement grid, or tiled pattern locally.',
     intro:
@@ -257,7 +257,7 @@ export const IMAGE_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/image-metadata-inspector',
     name: 'Image Metadata Inspector',
     categoryLabel: 'Image Studio',
-    metaTitle: 'Image Metadata & EXIF Inspector + Stripper Online | ToolNest',
+    metaTitle: 'Image Metadata & EXIF Inspector & Stripper | ToolSpear',
     metaDescription:
       'Inspect hidden EXIF camera settings, GPS tags, DPI, color depth, and PNG text chunks locally, then strip metadata cleanly with one click.',
     intro:
@@ -293,7 +293,7 @@ export const IMAGE_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/image-dpi-checker',
     name: 'Image DPI Checker',
     categoryLabel: 'Image Studio',
-    metaTitle: 'Image DPI Checker & Print Resolution Updater | ToolNest',
+    metaTitle: 'Image DPI Checker & Print Resolution Updater | ToolSpear',
     metaDescription:
       'Check embedded X/Y DPI and print size in inches or cm for PNG, JPEG, and BMP images. Embed lossless 300 DPI headers into PNG and JPEG files.',
     intro:
@@ -329,7 +329,7 @@ export const IMAGE_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/color-palette-extractor',
     name: 'Color Palette Extractor',
     categoryLabel: 'Image Studio',
-    metaTitle: 'Color Palette Extractor from Image — HEX, RGB & CSS | ToolNest',
+    metaTitle: 'Color Palette Extractor — HEX, RGB & CSS | ToolSpear',
     metaDescription:
       'Extract dominant color schemes from photos and UI screenshots with HEX, RGB, HSL, and coverage percentages. Export CSS variables, JSON, or PNG swatch cards.',
     intro:
@@ -365,7 +365,7 @@ export const IMAGE_TOOL_SEO_DATA: Record<string, ToolSeoArticle> = {
     path: '/contact-sheet-generator',
     name: 'Contact Sheet Generator',
     categoryLabel: 'Image Studio',
-    metaTitle: 'Contact Sheet Generator — Photo Grid PNG & PDF Maker | ToolNest',
+    metaTitle: 'Contact Sheet Generator — Photo Grid Maker | ToolSpear',
     metaDescription:
       'Arrange multiple photos into a clean labeled thumbnail contact sheet grid and export as high-resolution PNG or PDF locally in your browser.',
     intro:

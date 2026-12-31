@@ -19,7 +19,7 @@ describe('consentManager & scriptController', () => {
     unregisterManagedOptionalScript('test-analytics-script');
     unregisterManagedOptionalScript('test-ads-script');
     document.head
-      .querySelectorAll('script[data-toolnest-managed-script]')
+      .querySelectorAll('script[data-toolspear-managed-script]')
       .forEach((el) => el.remove());
   });
 
@@ -27,7 +27,7 @@ describe('consentManager & scriptController', () => {
     unregisterManagedOptionalScript('test-analytics-script');
     unregisterManagedOptionalScript('test-ads-script');
     document.head
-      .querySelectorAll('script[data-toolnest-managed-script]')
+      .querySelectorAll('script[data-toolspear-managed-script]')
       .forEach((el) => el.remove());
   });
 
@@ -90,7 +90,7 @@ describe('consentManager & scriptController', () => {
     ]);
     expect(initialReport.activeScriptIds).toEqual([]);
     expect(
-      document.querySelectorAll('script[data-toolnest-managed-script]').length,
+      document.querySelectorAll('script[data-toolspear-managed-script]').length,
     ).toBe(0);
     expect(deactivateAnalytics).toHaveBeenCalledTimes(1);
 
@@ -104,11 +104,11 @@ describe('consentManager & scriptController', () => {
     expect(customReport.blockedScriptIds).toEqual(['test-ads-script']);
     expect(activateAnalytics).toHaveBeenCalledTimes(1);
     expect(
-      document.querySelectorAll('script[data-toolnest-managed-script="test-analytics-script"]')
+      document.querySelectorAll('script[data-toolspear-managed-script="test-analytics-script"]')
         .length,
     ).toBe(1);
     expect(
-      document.querySelectorAll('script[data-toolnest-managed-script="test-ads-script"]').length,
+      document.querySelectorAll('script[data-toolspear-managed-script="test-ads-script"]').length,
     ).toBe(0);
 
     // 3. Reject optional later -> removes analytics script cleanly and calls onDeactivate
@@ -123,9 +123,9 @@ describe('consentManager & scriptController', () => {
       'test-ads-script',
     ]);
     expect(
-      document.querySelectorAll('script[data-toolnest-managed-script]').length,
+      document.querySelectorAll('script[data-toolspear-managed-script]').length,
     ).toBe(0);
-    expect(window.__toolnestConsentState?.analytics).toBe(false);
-    expect(window.__toolnestConsentState?.advertising).toBe(false);
+    expect(window.__toolspearConsentState?.analytics).toBe(false);
+    expect(window.__toolspearConsentState?.advertising).toBe(false);
   });
 });

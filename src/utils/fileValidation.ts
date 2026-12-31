@@ -122,6 +122,27 @@ export function stripFileExtension(filename: string): string {
   return filename.slice(0, lastDot);
 }
 
+/**
+ * Normalizes a ZIP entry filename to a safe single leaf name without directory
+ * traversal segments, path separators, or control characters.
+ */
+export function sanitizeZipEntryName(rawName: string, fallback = 'file'): string {
+  const segment = rawName.split(/[/\\]+/).pop() ?? '';
+  const cleaned = Array.from(segment, (ch) => {
+    const code = ch.charCodeAt(0);
+    if (code < 32 || code === 127 || '<>:"|?*'.includes(ch)) {
+      return '_';
+    }
+    return ch;
+  })
+    .join('')
+    .trim();
+  if (!cleaned || cleaned === '.' || cleaned === '..') {
+    return fallback;
+  }
+  return cleaned.replace(/^\.+/, '') || fallback;
+}
+
 export interface SafeCanvasLimits {
   maxEdge: number;
   maxPixels: number;

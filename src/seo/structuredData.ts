@@ -22,7 +22,7 @@ export function buildStructuredDataPayload(
     return {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
-      name: 'ToolNest',
+      name: 'ToolSpear',
       description: meta.description,
       ...(fullUrl ? { url: fullUrl } : {}),
     };

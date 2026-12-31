@@ -45,9 +45,9 @@ export const MODEL_STORAGE_CONFIG: ModelStorageConfig = {
     ? `${configuredCdnBase}/models/modnet/${configuredVersion}/model_quantized.onnx`
     : UPSTREAM_MODNET_MODEL_URL,
   modnetFallbackUrl: configuredCdnBase ? UPSTREAM_MODNET_MODEL_URL : null,
-  modnetSourceLabel: configuredCdnBase ? 'ToolNest Model CDN' : 'Hugging Face CDN',
+  modnetSourceLabel: configuredCdnBase ? 'ToolSpear Model CDN' : 'Hugging Face CDN',
   ocrLangPath: configuredCdnBase
     ? `${configuredCdnBase}/ocr/tessdata/${configuredVersion}`
     : undefined,
-  ocrSourceLabel: configuredCdnBase ? 'ToolNest Model CDN' : 'jsDelivr Tesseract CDN',
+  ocrSourceLabel: configuredCdnBase ? 'ToolSpear Model CDN' : 'jsDelivr Tesseract CDN',
 };

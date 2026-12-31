@@ -1,6 +1,6 @@
 declare global {
   interface Window {
-    __toolnestConsentState?: {
+    __toolspearConsentState?: {
       status: string;
       essential: true;
       analytics: boolean;
@@ -8,7 +8,7 @@ declare global {
       activeScriptIds: string[];
       blockedScriptIds: string[];
     };
-    __toolnestAnalyticsEvents?: Array<{
+    __toolspearAnalyticsEvents?: Array<{
       event: string;
       [key: string]: unknown;
     }>;

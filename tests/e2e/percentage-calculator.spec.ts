@@ -38,7 +38,7 @@ test.describe('Percentage Calculator & Platform Navigation', () => {
     }
 
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'ToolNest Platform', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'ToolSpear Platform', exact: true })).toBeVisible();
 
     // Verify theme toggle works
     const themeBtn = page.getByRole('button', { name: /switch to dark theme/i });
@@ -103,7 +103,7 @@ test.describe('Percentage Calculator & Platform Navigation', () => {
       const sidebarAllTools = page.locator('aside').getByRole('link', { name: /All Workspaces/i });
       await expect(sidebarAllTools).toBeVisible();
       await sidebarAllTools.click();
-      await expect(page.getByRole('heading', { name: 'ToolNest Platform', exact: true })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'ToolSpear Platform', exact: true })).toBeVisible();
     }
 
     diag.assertClean();

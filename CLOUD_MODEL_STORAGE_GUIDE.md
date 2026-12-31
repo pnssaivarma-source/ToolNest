@@ -1,6 +1,6 @@
-# ToolNest Cloud Model Storage & Deployment Guide
+# ToolSpear Cloud Model Storage & Deployment Guide
 
-ToolNest keeps large AI weights and OCR language packs out of the local repository and out of Vercel website deployments. All UI, routing, WebAssembly wrappers, and client-side tool logic ship on Vercel, while binary model files live in public read-only cloud object storage behind a CDN.
+ToolSpear keeps large AI weights and OCR language packs out of the local repository and out of Vercel website deployments. All UI, routing, WebAssembly wrappers, and client-side tool logic ship on Vercel, while binary model files live in public read-only cloud object storage behind a CDN.
 
 ## 1. Recommended Provider Comparison
 
@@ -57,7 +57,7 @@ Use **`scripts/upload-models.mjs`** instead of piping raw remote streams directl
 node scripts/upload-models.mjs --dry-run
 
 # 2. Live upload to Cloudflare R2 (credentials set securely in environment, never in git or CLI flags):
-export R2_BUCKET="toolnest-models"
+export R2_BUCKET="toolspear-models"
 export R2_ENDPOINT="https://<YOUR_ACCOUNT_ID>.r2.cloudflarestorage.com"
 export VITE_MODEL_ASSET_VERSION="2026-12"
 export AWS_DEFAULT_REGION="auto"

@@ -32,7 +32,7 @@ export function JsonCsvConverter() {
   const [jsonIndent, setJsonIndent] = useState<2 | 4 | 0>(2);
   const [delimiter, setDelimiter] = useState<CsvDelimiter>(',');
   const [inferTypes, setInferTypes] = useState(false);
-  const [sourceFilename, setSourceFilename] = useState('toolnest-output');
+  const [sourceFilename, setSourceFilename] = useState('toolspear-output');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const jsonMorphState = useMorphStatus({
     isProcessing: false,
@@ -105,7 +105,7 @@ export function JsonCsvConverter() {
         return;
       }
       setInputText(content);
-      setSourceFilename(stripFileExtension(file.name) || 'toolnest-output');
+      setSourceFilename(stripFileExtension(file.name) || 'toolspear-output');
       setError(null);
       setOutputText('');
       setSummary(null);
@@ -126,7 +126,7 @@ export function JsonCsvConverter() {
     setOutputText('');
     setSummary(null);
     setError(null);
-    setSourceFilename('toolnest-output');
+    setSourceFilename('toolspear-output');
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }

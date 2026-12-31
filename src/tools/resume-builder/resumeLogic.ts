@@ -192,7 +192,7 @@ export function buildResumeFilename(fullName: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
-  return `${slug || 'toolnest'}-resume.pdf`;
+  return `${slug || 'toolspear'}-resume.pdf`;
 }
 
 export async function exportResumeToPdf(

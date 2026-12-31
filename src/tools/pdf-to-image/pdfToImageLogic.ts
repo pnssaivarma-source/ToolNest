@@ -1,4 +1,4 @@
-import { releaseCanvasMemory, stripFileExtension } from '../../utils/fileValidation';
+import { releaseCanvasMemory, sanitizeZipEntryName, stripFileExtension } from '../../utils/fileValidation';
 import {
   canvasToImageBlob,
   openPdfDocument,
@@ -75,7 +75,7 @@ export function buildZipFilename(fileNames: string[]): string {
     const base = stripFileExtension(unique[0]).trim() || 'pdf';
     return `${base}-images.zip`;
   }
-  return 'toolnest-pdf-images.zip';
+  return 'toolspear-pdf-images.zip';
 }
 
 function ensureUniqueFilename(name: string, used: Set<string>): string {
@@ -109,7 +109,10 @@ export async function createImagesZip(
   const usedNames = new Set<string>();
 
   for (const img of images) {
-    const entryName = ensureUniqueFilename(img.outputFilename, usedNames);
+    const entryName = ensureUniqueFilename(
+      sanitizeZipEntryName(img.outputFilename, 'page.png'),
+      usedNames,
+    );
     zip.file(entryName, img.blob);
   }
 

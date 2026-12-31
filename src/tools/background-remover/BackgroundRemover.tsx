@@ -21,7 +21,7 @@ import {
 import { StudioWorkGrid } from '../../components/StudioWorkGrid';
 import { UnifiedImageWorkspace } from '../../components/UnifiedImageWorkspace';
 import { downloadBlob } from '../../utils/download';
-import { formatFileSize } from '../../utils/fileValidation';
+import { formatFileSize, releaseCanvasMemory } from '../../utils/fileValidation';
 import {
   loadImageDimensions,
   validateImageFile,
@@ -64,6 +64,7 @@ export function BackgroundRemover() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const activeUrlsRef = useRef<Set<string>>(new Set());
+  const segCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   function trackUrl(url: string) {
     activeUrlsRef.current.add(url);
@@ -80,6 +81,8 @@ export function BackgroundRemover() {
 
     return () => {
       abortRef.current?.abort();
+      releaseCanvasMemory(segCanvasRef.current);
+      segCanvasRef.current = null;
       for (const url of urls) {
         URL.revokeObjectURL(url);
       }
@@ -109,6 +112,8 @@ export function BackgroundRemover() {
 
       revokeUrl(source?.previewUrl);
       revokeUrl(output?.previewUrl);
+      releaseCanvasMemory(segCanvasRef.current);
+      segCanvasRef.current = null;
 
       setSource({
         file,
@@ -161,6 +166,8 @@ export function BackgroundRemover() {
 
     setError(null);
     setOutput(null);
+    releaseCanvasMemory(segCanvasRef.current);
+    segCanvasRef.current = null;
     setSegmentation(null);
     setIsProcessing(true);
     setProgress(5);
@@ -179,6 +186,7 @@ export function BackgroundRemover() {
         },
         controller.signal,
       );
+      segCanvasRef.current = seg.originalCanvas;
       setSegmentation(seg);
       await recomposeWithColor(seg, source.file.name, bgChoice, customColor);
       trackToolProcessingSucceeded('png');
@@ -200,7 +208,11 @@ export function BackgroundRemover() {
   async function handleBgChoiceChange(nextChoice: BackgroundChoice) {
     setBgChoice(nextChoice);
     if (segmentation && source) {
-      await recomposeWithColor(segmentation, source.file.name, nextChoice, customColor);
+      try {
+        await recomposeWithColor(segmentation, source.file.name, nextChoice, customColor);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Unable to recompose background color.');
+      }
     }
   }
 
@@ -208,7 +220,11 @@ export function BackgroundRemover() {
     setCustomColor(nextColor);
     setBgChoice('custom');
     if (segmentation && source) {
-      await recomposeWithColor(segmentation, source.file.name, 'custom', nextColor);
+      try {
+        await recomposeWithColor(segmentation, source.file.name, 'custom', nextColor);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Unable to recompose custom background.');
+      }
     }
   }
 
@@ -221,6 +237,8 @@ export function BackgroundRemover() {
     if (isProcessing) return;
     revokeUrl(source?.previewUrl);
     revokeUrl(output?.previewUrl);
+    releaseCanvasMemory(segCanvasRef.current);
+    segCanvasRef.current = null;
     setSource(null);
     setSegmentation(null);
     setOutput(null);

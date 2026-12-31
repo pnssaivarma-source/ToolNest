@@ -150,7 +150,7 @@ export function buildPrerenderHeadTags(meta, siteUrl) {
   const lines = [
     `    <meta name="description" content="${escapeHtml(meta.description)}" />`,
     `    <meta name="robots" content="${escapeHtml(meta.robots)}" />`,
-    `    <meta property="og:site_name" content="ToolNest" />`,
+    `    <meta property="og:site_name" content="ToolSpear" />`,
     `    <meta property="og:type" content="${escapeHtml(meta.ogType)}" />`,
     `    <meta property="og:title" content="${escapeHtml(socialTitle)}" />`,
     `    <meta property="og:description" content="${escapeHtml(socialDescription)}" />`,
@@ -197,7 +197,7 @@ export function buildPrerenderHeadTags(meta, siteUrl) {
         : {
           '@context': 'https://schema.org',
           '@type': ldType,
-          name: meta.name || 'ToolNest',
+          name: meta.name || 'ToolSpear',
           description: meta.description,
           ...(fullCanonical ? { url: fullCanonical } : {}),
         };

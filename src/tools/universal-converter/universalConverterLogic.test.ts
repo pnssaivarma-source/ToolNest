@@ -8,6 +8,9 @@ import {
   detectAndLoadUniversalFile,
   encodeRgbaToBmpBlob,
   encodeRgbaToTiffBlob,
+  htmlToMarkdown,
+  htmlToPlainText,
+  markdownToHtmlBody,
 } from './universalConverterLogic';
 
 describe('universalConverterLogic', () => {
@@ -105,5 +108,35 @@ describe('universalConverterLogic', () => {
 
     // Unsupported cross-family conversion throws cleanly
     await expect(convertUniversalFile(jsonRes.item, 'png')).rejects.toThrow('not supported');
+  });
+
+  it('rejects non-8-bit TIFFs and sanitizes Markdown/HTML links and script/style elements cleanly', () => {
+    // Patch BitsPerSample in a 1x1 TIFF to 16-bit
+    const rgba = new Uint8ClampedArray([255, 0, 0, 255]);
+    const tiffBlob = encodeRgbaToTiffBlob(1, 1, rgba);
+    return readBlobAsArrayBuffer(tiffBlob).then((buf) => {
+      const bytes = new Uint8Array(buf);
+      const view = new DataView(bytes.buffer);
+      const ifdOffset = view.getUint32(4, true);
+      const count = view.getUint16(ifdOffset, true);
+      for (let i = 0; i < count; i++) {
+        const entry = ifdOffset + 2 + i * 12;
+        if (view.getUint16(entry, true) === 258) {
+          const bpsOffset = view.getUint32(entry + 8, true);
+          view.setUint16(bpsOffset, 16, true);
+        }
+      }
+      expect(() => decodeTiffToRgba(bytes)).toThrow('Unsupported TIFF bit depth');
+
+      const mdHtml = markdownToHtmlBody('See [Docs](https://toolspear.example/q?a=1&b=2) and [Bad](javascript:alert(1))');
+      expect(mdHtml).toContain('href="https://toolspear.example/q?a=1&amp;b=2"');
+      expect(mdHtml).not.toContain('&amp;amp;');
+      expect(mdHtml).toContain('rel="noopener noreferrer"');
+      expect(mdHtml).toContain('href="#"');
+
+      const rawHtml = '<style>.x{color:red}</style><script>alert(1)</script><p>Clean <a href="javascript:evil()">Link</a></p>';
+      expect(htmlToMarkdown(rawHtml)).toBe('Clean Link');
+      expect(htmlToPlainText(rawHtml)).toBe('Clean Link');
+    });
   });
 });

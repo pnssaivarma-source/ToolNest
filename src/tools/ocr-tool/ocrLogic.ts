@@ -225,7 +225,7 @@ export async function renderImageUrlToOcrCanvas(
   return canvas;
 }
 
-const OCR_CACHE_META_KEY = 'toolnest-ocr-cache-meta-v1';
+const OCR_CACHE_META_KEY = 'toolspear-ocr-cache-meta-v1';
 
 interface OcrCacheEntryMeta {
   version: string;
@@ -298,7 +298,7 @@ async function getTesseractWorkerOptions(): Promise<{
   cachePath: string;
   workerBlobURL: boolean;
 }> {
-  const baseCachePath = `toolnest-${MODEL_STORAGE_CONFIG.assetVersion}`;
+  const baseCachePath = `toolspear-${MODEL_STORAGE_CONFIG.assetVersion}`;
   if (typeof window === 'undefined') {
     return {
       workerBlobURL: false,
@@ -393,7 +393,7 @@ async function fetchVerifiedTesseractLangBytes(
       ? [
           {
             url: `${MODEL_STORAGE_CONFIG.ocrLangPath.replace(/\/+$/, '')}/${langCode}.traineddata.gz`,
-            label: 'ToolNest model CDN',
+            label: 'ToolSpear model CDN',
           },
         ]
       : []),
@@ -511,7 +511,7 @@ export async function runOcrExtraction(params: {
 
   try {
     const langCodes = language.split('+').filter(Boolean);
-    const verifiedCachePath = `toolnest-verified-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const verifiedCachePath = `toolspear-verified-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
     for (const code of langCodes) {
       const verifiedBytes = await fetchVerifiedTesseractLangBytes(code, signal, onStatus);

@@ -140,7 +140,7 @@ export async function uploadVerifiedModels(params) {
     });
 
   await mkdir(tempParentDir, { recursive: true });
-  const stagingDir = await mkdtemp(path.join(tempParentDir, 'toolnest-models-'));
+  const stagingDir = await mkdtemp(path.join(tempParentDir, 'toolspear-models-'));
   /** @type {Array<{ id: string, objectKey: string, sha256: string, bytes: number, uploaded: boolean }>} */
   const results = [];
 

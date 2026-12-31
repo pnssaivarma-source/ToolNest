@@ -46,7 +46,7 @@ test.describe('Universal File Converter E2E', () => {
       {
         name: 'guide.md',
         mimeType: 'text/markdown',
-        buffer: Buffer.from('# ToolNest\n\nConvert **anywhere**.'),
+        buffer: Buffer.from('# ToolSpear\n\nConvert **anywhere**.'),
       },
       {
         name: 'items.csv',
@@ -91,7 +91,7 @@ test.describe('Universal File Converter E2E', () => {
       'items.md',
     ]);
     const htmlContent = await zip.file('guide.html')!.async('string');
-    expect(htmlContent).toContain('<h1>ToolNest</h1>');
+    expect(htmlContent).toContain('<h1>ToolSpear</h1>');
     const mdContent = await zip.file('items.md')!.async('string');
     expect(mdContent).toContain('| product | qty |');
 

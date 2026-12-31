@@ -27,7 +27,7 @@ export interface ScriptEvaluationReport {
 
 declare global {
   interface Window {
-    __toolnestConsentState?: {
+    __toolspearConsentState?: {
       status: string;
       essential: true;
       analytics: boolean;
@@ -42,8 +42,21 @@ const registeredScripts = new Map<string, ManagedOptionalScript>();
 
 function clearAnalyticsRuntimeData(): void {
   clearLocalTelemetryStore();
+  if (typeof document !== 'undefined') {
+    document
+      .querySelectorAll('script[data-sdkn^="@vercel/analytics"]')
+      .forEach((el) => el.remove());
+  }
   if (typeof window !== 'undefined') {
-    window.__toolnestAnalyticsEvents = [];
+    window.__toolspearAnalyticsEvents = [];
+    const win = window as unknown as {
+      va?: unknown;
+      vaq?: unknown;
+      vam?: unknown;
+    };
+    delete win.va;
+    delete win.vaq;
+    delete win.vam;
   }
 }
 
@@ -51,8 +64,8 @@ function clearAnalyticsRuntimeData(): void {
 // Umami is primary (no cookies, lightweight event tracking); Plausible is also supported.
 // Advertising (e.g. Google AdSense) is intentionally NOT installed or registered.
 if (SITE_CONFIG.analyticsProvider === 'umami') {
-  registeredScripts.set('toolnest-umami', {
-    id: 'toolnest-umami',
+  registeredScripts.set('toolspear-umami', {
+    id: 'toolspear-umami',
     category: 'analytics',
     src: SITE_CONFIG.umamiScriptUrl,
     defer: true,
@@ -63,8 +76,8 @@ if (SITE_CONFIG.analyticsProvider === 'umami') {
     onDeactivate: clearAnalyticsRuntimeData,
   });
 } else if (SITE_CONFIG.analyticsProvider === 'plausible') {
-  registeredScripts.set('toolnest-plausible', {
-    id: 'toolnest-plausible',
+  registeredScripts.set('toolspear-plausible', {
+    id: 'toolspear-plausible',
     category: 'analytics',
     src: SITE_CONFIG.plausibleScriptUrl,
     defer: true,
@@ -106,7 +119,7 @@ export function applyConsentToScripts(record: StoredConsentRecord | null): Scrip
     for (const spec of registeredScripts.values()) {
       const permitted = hasCategoryConsent(record, spec.category);
       const existingEl = document.querySelector<HTMLScriptElement>(
-        `script[data-toolnest-managed-script="${spec.id}"]`,
+        `script[data-toolspear-managed-script="${spec.id}"]`,
       );
 
       if (permitted) {
@@ -123,8 +136,8 @@ export function applyConsentToScripts(record: StoredConsentRecord | null): Scrip
               el.setAttribute(attr, val);
             }
           }
-          el.setAttribute('data-toolnest-managed-script', spec.id);
-          el.setAttribute('data-toolnest-consent-category', spec.category);
+          el.setAttribute('data-toolspear-managed-script', spec.id);
+          el.setAttribute('data-toolspear-consent-category', spec.category);
           document.head.appendChild(el);
         }
         activeScriptIds.push(spec.id);
@@ -139,7 +152,7 @@ export function applyConsentToScripts(record: StoredConsentRecord | null): Scrip
   }
 
   if (typeof window !== 'undefined') {
-    window.__toolnestConsentState = {
+    window.__toolspearConsentState = {
       status: record?.status ?? 'unset',
       essential: true,
       analytics: analyticsAllowed,
@@ -148,8 +161,8 @@ export function applyConsentToScripts(record: StoredConsentRecord | null): Scrip
       blockedScriptIds,
     };
     window.dispatchEvent(
-      new CustomEvent('toolnest:consent-updated', {
-        detail: window.__toolnestConsentState,
+      new CustomEvent('toolspear:consent-updated', {
+        detail: window.__toolspearConsentState,
       }),
     );
   }

@@ -86,17 +86,24 @@ export function PdfProtectTool({ lockedMode }: { lockedMode?: ProtectMode } = {}
     setOutput(null);
     clearPasswords();
     setAuthorizedConfirm(false);
+    setIsProcessing(true);
 
-    const res = await inspectPdfProtection(file);
-    if (!res.ok) {
-      setError(res.error);
-      return;
-    }
+    try {
+      const res = await inspectPdfProtection(file);
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
 
-    setPdf(res.pdf);
-    // Automatically switch tab to match detected status when unlocked mode switcher is shown
-    if (!lockedMode && res.pdf.status === 'encrypted') {
-      setMode('unlock');
+      setPdf(res.pdf);
+      // Automatically switch tab to match detected status when unlocked mode switcher is shown
+      if (!lockedMode && res.pdf.status === 'encrypted') {
+        setMode('unlock');
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to inspect uploaded PDF.');
+    } finally {
+      setIsProcessing(false);
     }
   }
 

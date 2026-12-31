@@ -146,101 +146,107 @@ export async function applyImageWatermark(
   const baseImg = await loadImgElement(sourceUrl);
   const width = Math.min(MAX_CANVAS_DIMENSION, baseImg.naturalWidth);
   const height = Math.min(MAX_CANVAS_DIMENSION, baseImg.naturalHeight);
+  assertSafeCanvasDimensions(width, height, 'Watermark image');
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
   if (!ctx) {
+    releaseCanvasMemory(canvas);
     throw new Error('2D canvas context unavailable.');
   }
 
-  if (config.outputFormat === 'image/jpeg') {
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, width, height);
-  }
-  ctx.drawImage(baseImg, 0, 0, width, height);
-
-  let logoImg: HTMLImageElement | null = null;
-  if (config.mode === 'image' && config.logoUrl) {
-    logoImg = await loadImgElement(config.logoUrl);
-  }
-
-  ctx.save();
-  ctx.globalAlpha = Math.min(1, Math.max(0.05, config.opacity));
-  const rad = (config.rotationDeg * Math.PI) / 180;
-
-  if (config.mode === 'text') {
-    const safeFontSize = Math.max(8, Math.min(400, config.fontSizePx));
-    ctx.font = `700 ${safeFontSize}px Inter, Arial, sans-serif`;
-    ctx.fillStyle = config.textColor || '#ffffff';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.shadowColor = 'rgba(0,0,0,0.35)';
-    ctx.shadowBlur = Math.max(2, Math.round(safeFontSize / 12));
-
-    const measured = ctx.measureText(config.text);
-    const textW = Math.max(20, measured.width);
-    const textH = safeFontSize;
-
-    if (config.position === 'tile') {
-      const stepX = Math.max(textW + 60, width / 3);
-      const stepY = Math.max(textH + 60, height / 3);
-      for (let y = stepY / 2; y < height + stepY; y += stepY) {
-        for (let x = stepX / 2; x < width + stepX; x += stepX) {
-          ctx.save();
-          ctx.translate(x, y);
-          ctx.rotate(rad);
-          ctx.fillText(config.text, 0, 0);
-          ctx.restore();
-        }
-      }
-    } else {
-      const { cx, cy } = resolveAnchorCoordinates(
-        width,
-        height,
-        textW,
-        textH,
-        config.position,
-        config.marginPx,
-      );
-      ctx.translate(cx, cy);
-      ctx.rotate(rad);
-      ctx.fillText(config.text, 0, 0);
+  try {
+    if (config.outputFormat === 'image/jpeg') {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
     }
-  } else if (logoImg) {
-    const targetLogoW = Math.max(16, Math.round((width * config.logoScalePercent) / 100));
-    const aspect = logoImg.naturalHeight / Math.max(1, logoImg.naturalWidth);
-    const targetLogoH = Math.max(16, Math.round(targetLogoW * aspect));
+    ctx.drawImage(baseImg, 0, 0, width, height);
 
-    if (config.position === 'tile') {
-      const stepX = Math.max(targetLogoW + 48, width / 3);
-      const stepY = Math.max(targetLogoH + 48, height / 3);
-      for (let y = stepY / 2; y < height + stepY; y += stepY) {
-        for (let x = stepX / 2; x < width + stepX; x += stepX) {
-          ctx.save();
-          ctx.translate(x, y);
-          ctx.rotate(rad);
-          ctx.drawImage(logoImg, -targetLogoW / 2, -targetLogoH / 2, targetLogoW, targetLogoH);
-          ctx.restore();
-        }
-      }
-    } else {
-      const { cx, cy } = resolveAnchorCoordinates(
-        width,
-        height,
-        targetLogoW,
-        targetLogoH,
-        config.position,
-        config.marginPx,
-      );
-      ctx.translate(cx, cy);
-      ctx.rotate(rad);
-      ctx.drawImage(logoImg, -targetLogoW / 2, -targetLogoH / 2, targetLogoW, targetLogoH);
+    let logoImg: HTMLImageElement | null = null;
+    if (config.mode === 'image' && config.logoUrl) {
+      logoImg = await loadImgElement(config.logoUrl);
     }
-  }
 
-  ctx.restore();
-  return canvasToBlobPromise(canvas, config.outputFormat, config.qualityPercent);
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, Math.max(0.05, config.opacity));
+    const rad = (config.rotationDeg * Math.PI) / 180;
+
+    if (config.mode === 'text') {
+      const safeFontSize = Math.max(8, Math.min(400, config.fontSizePx));
+      ctx.font = `700 ${safeFontSize}px Inter, Arial, sans-serif`;
+      ctx.fillStyle = config.textColor || '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = 'rgba(0,0,0,0.35)';
+      ctx.shadowBlur = Math.max(2, Math.round(safeFontSize / 12));
+
+      const measured = ctx.measureText(config.text);
+      const textW = Math.max(20, measured.width);
+      const textH = safeFontSize;
+
+      if (config.position === 'tile') {
+        const stepX = Math.max(textW + 60, width / 3);
+        const stepY = Math.max(textH + 60, height / 3);
+        for (let y = stepY / 2; y < height + stepY; y += stepY) {
+          for (let x = stepX / 2; x < width + stepX; x += stepX) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rad);
+            ctx.fillText(config.text, 0, 0);
+            ctx.restore();
+          }
+        }
+      } else {
+        const { cx, cy } = resolveAnchorCoordinates(
+          width,
+          height,
+          textW,
+          textH,
+          config.position,
+          config.marginPx,
+        );
+        ctx.translate(cx, cy);
+        ctx.rotate(rad);
+        ctx.fillText(config.text, 0, 0);
+      }
+    } else if (logoImg) {
+      const targetLogoW = Math.max(16, Math.round((width * config.logoScalePercent) / 100));
+      const aspect = logoImg.naturalHeight / Math.max(1, logoImg.naturalWidth);
+      const targetLogoH = Math.max(16, Math.round(targetLogoW * aspect));
+
+      if (config.position === 'tile') {
+        const stepX = Math.max(targetLogoW + 48, width / 3);
+        const stepY = Math.max(targetLogoH + 48, height / 3);
+        for (let y = stepY / 2; y < height + stepY; y += stepY) {
+          for (let x = stepX / 2; x < width + stepX; x += stepX) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rad);
+            ctx.drawImage(logoImg, -targetLogoW / 2, -targetLogoH / 2, targetLogoW, targetLogoH);
+            ctx.restore();
+          }
+        }
+      } else {
+        const { cx, cy } = resolveAnchorCoordinates(
+          width,
+          height,
+          targetLogoW,
+          targetLogoH,
+          config.position,
+          config.marginPx,
+        );
+        ctx.translate(cx, cy);
+        ctx.rotate(rad);
+        ctx.drawImage(logoImg, -targetLogoW / 2, -targetLogoH / 2, targetLogoW, targetLogoH);
+      }
+    }
+
+    ctx.restore();
+    return await canvasToBlobPromise(canvas, config.outputFormat, config.qualityPercent);
+  } finally {
+    releaseCanvasMemory(canvas);
+  }
 }
 
 export async function applyPrivacyBlurRegions(
@@ -468,11 +474,16 @@ export async function extractPaletteFromImageUrl(
   canvas.height = h;
   const ctx = canvas.getContext('2d');
   if (!ctx) {
+    releaseCanvasMemory(canvas);
     throw new Error('2D canvas context unavailable.');
   }
-  ctx.drawImage(img, 0, 0, w, h);
-  const imageData = ctx.getImageData(0, 0, w, h);
-  return extractDominantPalette(imageData.data, colorCount);
+  try {
+    ctx.drawImage(img, 0, 0, w, h);
+    const imageData = ctx.getImageData(0, 0, w, h);
+    return extractDominantPalette(imageData.data, colorCount);
+  } finally {
+    releaseCanvasMemory(canvas);
+  }
 }
 
 export function formatPaletteAsCss(palette: PaletteSwatch[]): string {
@@ -490,34 +501,42 @@ export async function buildPaletteCardPng(
   const headerH = 54;
   const width = count * swW + (count + 1) * pad;
   const height = headerH + 170;
+  assertSafeCanvasDimensions(width, height, 'Palette card');
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('2D canvas context unavailable.');
+  if (!ctx) {
+    releaseCanvasMemory(canvas);
+    throw new Error('2D canvas context unavailable.');
+  }
 
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = '#0f172a';
-  ctx.font = '700 18px Inter, Arial, sans-serif';
-  ctx.fillText(`Palette — ${label}`, pad, 34);
-
-  palette.forEach((sw, idx) => {
-    const x = pad + idx * (swW + pad);
-    const y = headerH;
-    ctx.fillStyle = sw.hex;
-    ctx.fillRect(x, y, swW, 100);
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.strokeRect(x, y, swW, 100);
+  try {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, width, height);
     ctx.fillStyle = '#0f172a';
-    ctx.font = '700 14px Inter, Arial, sans-serif';
-    ctx.fillText(sw.hex, x, y + 122);
-    ctx.fillStyle = '#475569';
-    ctx.font = '500 12px Inter, Arial, sans-serif';
-    ctx.fillText(`${sw.percentage}%`, x, y + 140);
-  });
+    ctx.font = '700 18px Inter, Arial, sans-serif';
+    ctx.fillText(`Palette — ${label}`, pad, 34);
 
-  return canvasToBlobPromise(canvas, 'image/png', 100);
+    palette.forEach((sw, idx) => {
+      const x = pad + idx * (swW + pad);
+      const y = headerH;
+      ctx.fillStyle = sw.hex;
+      ctx.fillRect(x, y, swW, 100);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.strokeRect(x, y, swW, 100);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '700 14px Inter, Arial, sans-serif';
+      ctx.fillText(sw.hex, x, y + 122);
+      ctx.fillStyle = '#475569';
+      ctx.font = '500 12px Inter, Arial, sans-serif';
+      ctx.fillText(`${sw.percentage}%`, x, y + 140);
+    });
+
+    return await canvasToBlobPromise(canvas, 'image/png', 100);
+  } finally {
+    releaseCanvasMemory(canvas);
+  }
 }
 
 export async function buildContactSheetBlob(
@@ -611,9 +630,11 @@ export async function stripImageMetadataClean(
   outputFormat: 'image/png' | 'image/jpeg' | 'image/webp',
 ): Promise<Blob> {
   const { width, height, previewUrl } = await loadImageDimensions(file);
+  assertSafeCanvasDimensions(width, height, 'Image');
+  let canvas: HTMLCanvasElement | null = null;
   try {
     const img = await loadImgElement(previewUrl);
-    const canvas = document.createElement('canvas');
+    canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext('2d');
@@ -623,8 +644,9 @@ export async function stripImageMetadataClean(
       ctx.fillRect(0, 0, width, height);
     }
     ctx.drawImage(img, 0, 0, width, height);
-    return canvasToBlobPromise(canvas, outputFormat, 94);
+    return await canvasToBlobPromise(canvas, outputFormat, 94);
   } finally {
+    releaseCanvasMemory(canvas);
     URL.revokeObjectURL(previewUrl);
   }
 }

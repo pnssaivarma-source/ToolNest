@@ -32,7 +32,7 @@ describe('documentStudioLogic', () => {
       recipientName: 'Jordan Smith',
       achievementTitle: 'TypeScript Architecture',
       subtitle: 'With distinction',
-      issuerOrganization: 'ToolNest',
+      issuerOrganization: 'ToolSpear',
       issueDate: '2026-12-06',
       signatoryName: 'Ada Lovelace',
       signatoryRole: 'Director',
@@ -51,6 +51,26 @@ describe('documentStudioLogic', () => {
     expect(diff.removedCount).toBe(1);
     expect(diff.addedCount).toBe(2);
     expect(diff.similarityPercent).toBe(40);
+  });
+
+  it('handles large documents with prefix/suffix trimming and bounded fallback without OOM', () => {
+    const prefix = Array.from({ length: 12000 }, (_, i) => `common-top-${i}`).join('\n');
+    const suffix = Array.from({ length: 12000 }, (_, i) => `common-bot-${i}`).join('\n');
+    const largeSameEnds = computeDocumentDiff(
+      `${prefix}\nold-line\n${suffix}`,
+      `${prefix}\nnew-line\n${suffix}`,
+    );
+    expect(largeSameEnds.unchangedCount).toBe(24000);
+    expect(largeSameEnds.removedCount).toBe(1);
+    expect(largeSameEnds.addedCount).toBe(1);
+
+    // Exceeds MAX_DIFF_DP_CELLS (2,500,000) -> exercises O(N+M) bounded lookahead fallback
+    const hugeA = Array.from({ length: 2200 }, (_, i) => `left-${i}`).join('\n');
+    const hugeB = Array.from({ length: 2200 }, (_, i) => (i === 500 ? 'left-500' : `right-${i}`)).join('\n');
+    const largeFallback = computeDocumentDiff(hugeA, hugeB);
+    expect(largeFallback.entries.length).toBeGreaterThan(2200);
+    expect(largeFallback.addedCount).toBeGreaterThan(0);
+    expect(largeFallback.removedCount).toBeGreaterThan(0);
   });
 
   it('generates meeting minutes in Markdown, DOCX, and PDF', async () => {
@@ -80,7 +100,7 @@ describe('documentStudioLogic', () => {
 
   it('analyzes word count, reading time, readability score, and top keywords', () => {
     const report = analyzeDocumentStatistics(
-      'ToolNest helps engineers convert documents quickly. Fast tools save engineers hours every week.',
+      'ToolSpear helps engineers convert documents quickly. Fast tools save engineers hours every week.',
     );
     expect(report.words).toBe(13);
     expect(report.sentences).toBe(2);

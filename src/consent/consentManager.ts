@@ -18,7 +18,7 @@ export interface StoredConsentRecord {
   updatedAt: string;
 }
 
-export const CONSENT_STORAGE_KEY = 'toolnest-consent-v1';
+export const CONSENT_STORAGE_KEY = 'toolspear-consent-v1';
 export const CONSENT_VERSION = 1;
 export const CONSENT_RETENTION_DAYS = 180;
 

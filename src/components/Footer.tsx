@@ -18,7 +18,7 @@ export function Footer() {
             <span className="brand-mark" aria-hidden="true">
               T
             </span>
-            <span>ToolNest</span>
+            <span>ToolSpear</span>
           </Link>
           <p className="footer-brand-desc">
             Unified browser-based studios for Image, PDF, Document, Data, and Calculator
@@ -84,7 +84,7 @@ export function Footer() {
 
       <div className="footer-bottom">
         <span>
-          &copy; <span suppressHydrationWarning>{currentYear}</span> ToolNest. Client-side file
+          &copy; <span suppressHydrationWarning>{currentYear}</span> ToolSpear. Client-side file
           utilities.
         </span>
         <span className="footer-bottom-note">

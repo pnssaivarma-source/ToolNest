@@ -20,12 +20,12 @@ export function NotFoundPage() {
         </div>
         <h1 className="page-title">404 — Page Not Found</h1>
         <p className="page-subtitle" style={{ maxWidth: '540px', margin: '8px auto 20px' }}>
-          The URL <code>{location.pathname}</code> does not match any active ToolNest workspace or utility.
+          The URL <code>{location.pathname}</code> does not match any active ToolSpear workspace or utility.
         </p>
 
         <div className="actions-row" style={{ justifyContent: 'center' }}>
           <Link to="/" className="btn btn-primary" style={{ textDecoration: 'none' }}>
-            Back to ToolNest Home
+            Back to ToolSpear Home
           </Link>
           <Link to="/image-studio" className="btn btn-secondary" style={{ textDecoration: 'none' }}>
             Image Studio

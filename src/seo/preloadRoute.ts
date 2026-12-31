@@ -58,15 +58,11 @@ export async function preloadRouteChunks(pathname: string): Promise<void> {
     return;
   }
 
-  const studioId =
-    entry.studioId ??
-    (entry.path === '/image-studio'
-      ? 'image-studio'
-      : entry.path === '/pdf-studio'
-        ? 'pdf-studio'
-        : entry.path === '/document-studio'
-          ? 'document-studio'
-          : undefined);
+  if (entry.kind !== 'tool') {
+    return;
+  }
+
+  const studioId = entry.studioId;
 
   if (studioId === 'image-studio') {
     await Promise.all([

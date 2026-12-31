@@ -70,7 +70,7 @@ import { CATEGORY_ORDER } from './tools/types';
 
 function getInitialTheme(): 'light' | 'dark' {
   try {
-    const saved = window.localStorage.getItem('toolnest-theme');
+    const saved = window.localStorage.getItem('toolspear-theme');
     if (saved === 'light' || saved === 'dark') {
       return saved;
     }
@@ -80,7 +80,7 @@ function getInitialTheme(): 'light' | 'dark' {
   return 'light';
 }
 
-const RECENT_TOOLS_KEY = 'toolnest-recent-tools-v1';
+const RECENT_TOOLS_KEY = 'toolspear-recent-tools-v1';
 
 interface RecentToolEntry {
   path: string;
@@ -273,7 +273,7 @@ function DirectoryHome({
               <span>100% Client-Side &bull; Private &bull; Free Browser Tools</span>
             </div>
 
-            <h1 className="page-title home-hero-title">ToolNest Platform</h1>
+            <h1 className="page-title home-hero-title">ToolSpear Platform</h1>
             <p className="page-subtitle home-hero-subtitle">
               Unified, client-side workspaces for Images, PDFs, Documents, Data, and Calculators.
             </p>
@@ -737,7 +737,7 @@ function ToolRouteView({ routeEntry }: ToolRouteViewProps) {
         <Suspense fallback={null}>
           <StandaloneToolSeoFooterLazy
             routePath={routeEntry.path}
-            fallbackTitle={`${activeTool.name} | ToolNest`}
+            fallbackTitle={`${activeTool.name} | ToolSpear`}
             fallbackDescription={activeTool.shortDescription}
           />
         </Suspense>
@@ -772,6 +772,14 @@ function AnalyticsRouteObserver() {
   }, [location.pathname, preferences.analytics]);
 
   return null;
+}
+
+function VercelAnalyticsConsentGate() {
+  const { preferences } = useConsent();
+  if (!preferences.analytics) {
+    return null;
+  }
+  return <Analytics beforeSend={sanitizeVercelAnalyticsEvent} />;
 }
 
 export function App() {
@@ -825,8 +833,12 @@ export function App() {
     if (document.documentElement.getAttribute('data-theme') !== theme) {
       document.documentElement.setAttribute('data-theme', theme);
     }
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute('content', theme === 'dark' ? '#08080B' : '#FFFFFF');
+    }
     try {
-      window.localStorage.setItem('toolnest-theme', theme);
+      window.localStorage.setItem('toolspear-theme', theme);
     } catch {
       // Ignore storage access errors.
     }
@@ -1005,7 +1017,7 @@ export function App() {
   return (
     <ConsentProvider>
       <AnalyticsRouteObserver />
-      <Analytics beforeSend={sanitizeVercelAnalyticsEvent} />
+      <VercelAnalyticsConsentGate />
       <Layout
         tools={PUBLISHED_TOOLS}
         activeToolId={activeToolId}

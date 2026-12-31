@@ -61,7 +61,10 @@ export function PdfStudio({ activeOpId, onSelectOp }: StudioComponentProps) {
           <PdfProtectToolLazy key="pdf-unlock" lockedMode="unlock" />
         )}
         {DOC_OPS_SET.has(activeOp.id) && (
-          <PdfDocumentOpsPanelLazy operationId={activeOp.id as PdfDocumentOpId} />
+          <PdfDocumentOpsPanelLazy
+            key={activeOp.id}
+            operationId={activeOp.id as PdfDocumentOpId}
+          />
         )}
       </Suspense>
     </StudioShell>
