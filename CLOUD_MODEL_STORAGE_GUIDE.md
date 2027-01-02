@@ -98,7 +98,7 @@ Never place `.onnx`, `.traineddata`, `.traineddata.gz`, `models/`, `tessdata/`, 
 ## 5. Connecting Vercel, Automatic CSP Generation & Node Compatibility
 
 1. Set these public environment variables in **Vercel → Project Settings → Environment Variables** (or in `.env` during local builds):
-   - `SITE_URL=https://yourdomain.com` (and/or `VITE_SITE_URL=https://yourdomain.com`) — configures canonical `<link rel="canonical">`, `og:url`, absolute `og:image`, `sitemap.xml`, and `robots.txt`.
+   - `SITE_URL=https://toolspear.online` (and/or `VITE_SITE_URL=https://toolspear.online`) — configures canonical `<link rel="canonical">`, `og:url`, absolute `og:image`, `sitemap.xml`, and `robots.txt`.
    - `VITE_MODEL_CDN_URL=https://models.yourdomain.com` *(optional — leave unset to use verified Hugging Face + jsDelivr CDNs)*
    - `VITE_MODEL_ASSET_VERSION=2026-12`
    - `ENABLE_HSTS=true` *(set only after verifying HTTPS on the apex domain and all subdomains)*

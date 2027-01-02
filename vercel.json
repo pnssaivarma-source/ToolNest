@@ -151,6 +151,17 @@
       "source": "/meeting-minutes",
       "destination": "/meeting-minutes-maker",
       "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "toolnest-gray-two.vercel.app"
+        }
+      ],
+      "destination": "https://toolspear.online/:path*",
+      "permanent": true
     }
   ]
 }

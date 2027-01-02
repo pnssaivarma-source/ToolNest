@@ -110,15 +110,26 @@ export function resolveLegacyHashToPath(hash: string): string | null {
   return null;
 }
 
+export const PRODUCTION_SITE_URL = 'https://toolspear.online';
+
 export function resolveConfiguredOrigin(): string {
   const envUrl =
     (import.meta.env?.VITE_SITE_URL as string | undefined) ?? '';
   const trimmed = envUrl.trim().replace(/\/+$/, '');
   if (trimmed) {
-    return trimmed;
+    try {
+      const parsed = new URL(trimmed);
+      const host = parsed.hostname.toLowerCase();
+      if (
+        (parsed.protocol === 'https:' || parsed.protocol === 'http:') &&
+        host !== 'vercel.app' &&
+        !host.endsWith('.vercel.app')
+      ) {
+        return trimmed;
+      }
+    } catch {
+      // Fall back to canonical production origin
+    }
   }
-  if (typeof window !== 'undefined' && window.location?.origin) {
-    return window.location.origin;
-  }
-  return '';
+  return PRODUCTION_SITE_URL;
 }

@@ -4,7 +4,15 @@ export interface LegacyRedirect {
   permanent: boolean;
 }
 
+export interface HostRedirect {
+  source: string;
+  has: Array<{ type: 'host'; value: string }>;
+  destination: string;
+  permanent: boolean;
+}
+
 export const LEGACY_REDIRECTS: LegacyRedirect[];
+export const CANONICAL_HOST_REDIRECTS: HostRedirect[];
 export const LEGACY_REDIRECT_MAP: Record<string, string>;
 
 export function resolveOptionalModelCdnOrigin(

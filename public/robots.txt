@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /404
 
-# Production domain not configured (SITE_URL unset). Set SITE_URL=https://yourdomain.com and run build to append Sitemap URL.
+Sitemap: https://toolspear.online/sitemap.xml

@@ -39,6 +39,20 @@ function loadDotEnvFiles() {
   return merged;
 }
 
+export const PRODUCTION_SITE_URL = 'https://toolspear.online';
+
+/** @param {unknown} raw */
+export function isVercelPreviewOrigin(raw) {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return false;
+  try {
+    const host = new URL(trimmed).hostname.toLowerCase();
+    return host === 'vercel.app' || host.endsWith('.vercel.app');
+  } catch {
+    return false;
+  }
+}
+
 /** @param {unknown} raw */
 export function normalizeSiteUrl(raw) {
   const trimmed = String(raw || '').trim().replace(/\/+$/, '');
@@ -143,15 +157,20 @@ export function resolveDeploymentSiteUrl(env) {
       ...process.env,
     };
   const explicit = normalizeSiteUrl(effectiveEnv.SITE_URL || effectiveEnv.VITE_SITE_URL || '');
-  if (explicit) return explicit;
-  if (effectiveEnv.VERCEL_ENV === 'production' && effectiveEnv.VERCEL_PROJECT_PRODUCTION_URL) {
-    return normalizeSiteUrl(`https://${effectiveEnv.VERCEL_PROJECT_PRODUCTION_URL}`);
+  if (explicit && !isVercelPreviewOrigin(explicit)) {
+    return explicit;
   }
-  return '';
+  if (effectiveEnv.VERCEL_ENV === 'production' && effectiveEnv.VERCEL_PROJECT_PRODUCTION_URL) {
+    const vercelProd = normalizeSiteUrl(`https://${effectiveEnv.VERCEL_PROJECT_PRODUCTION_URL}`);
+    if (vercelProd && !isVercelPreviewOrigin(vercelProd)) {
+      return vercelProd;
+    }
+  }
+  return PRODUCTION_SITE_URL;
 }
 
 /**
- * Validates required production deployment configuration without inventing placeholder domains or emails.
+ * Validates required production deployment configuration without allowing Vercel preview origins.
  * @param {Record<string, string | undefined>} [env]
  */
 export function validateProductionEnv(env) {
@@ -165,8 +184,24 @@ export function validateProductionEnv(env) {
   /** @type {string[]} */
   const errors = [];
 
-  const siteUrl = resolveDeploymentSiteUrl(effectiveEnv);
-  if (!siteUrl) {
+  const rawExplicit = normalizeSiteUrl(effectiveEnv.SITE_URL || effectiveEnv.VITE_SITE_URL || '');
+  const vercelCustom =
+    effectiveEnv.VERCEL_ENV === 'production' && effectiveEnv.VERCEL_PROJECT_PRODUCTION_URL
+      ? normalizeSiteUrl(`https://${effectiveEnv.VERCEL_PROJECT_PRODUCTION_URL}`)
+      : '';
+
+  let siteUrl = '';
+  if (rawExplicit) {
+    if (isVercelPreviewOrigin(rawExplicit)) {
+      errors.push('SITE_URL / VITE_SITE_URL must use the production domain (https://toolspear.online), not a .vercel.app preview URL.');
+    } else {
+      siteUrl = rawExplicit;
+    }
+  } else if (vercelCustom && !isVercelPreviewOrigin(vercelCustom)) {
+    siteUrl = vercelCustom;
+  }
+
+  if (!siteUrl && errors.length === 0) {
     missing.push('SITE_URL / VITE_SITE_URL');
   } else if (
     effectiveEnv.SITE_URL &&

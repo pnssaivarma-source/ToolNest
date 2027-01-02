@@ -19,6 +19,15 @@ export const LEGACY_REDIRECTS = [
   { source: '/meeting-minutes', destination: '/meeting-minutes-maker', permanent: true },
 ];
 
+export const CANONICAL_HOST_REDIRECTS = [
+  {
+    source: '/:path*',
+    has: [{ type: 'host', value: 'toolnest-gray-two.vercel.app' }],
+    destination: 'https://toolspear.online/:path*',
+    permanent: true,
+  },
+];
+
 export const LEGACY_REDIRECT_MAP = Object.fromEntries(
   LEGACY_REDIRECTS.map((r) => [r.source, r.destination]),
 );
@@ -175,7 +184,7 @@ export function buildVercelConfig(env = process.env) {
         ],
       },
     ],
-    redirects: LEGACY_REDIRECTS,
+    redirects: [...LEGACY_REDIRECTS, ...CANONICAL_HOST_REDIRECTS],
   };
 }
 

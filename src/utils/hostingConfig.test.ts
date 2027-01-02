@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildSecurityHeaders,
   buildVercelConfig,
+  CANONICAL_HOST_REDIRECTS,
   LEGACY_REDIRECTS,
 } from '../../scripts/hosting-config.mjs';
 
@@ -57,7 +58,7 @@ describe('hosting-config single source of truth & security headers', () => {
     const expected = buildVercelConfig({});
 
     expect(parsed).toEqual(expected);
-    expect(parsed.redirects).toEqual(LEGACY_REDIRECTS);
+    expect(parsed.redirects).toEqual([...LEGACY_REDIRECTS, ...CANONICAL_HOST_REDIRECTS]);
 
     const unhashedWasmIdx = parsed.headers.findIndex(
       (h: { source: string }) => h.source === '/((?!assets/).*\\.wasm)',

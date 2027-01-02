@@ -79,14 +79,26 @@ test.describe('Technical SEO, Real URL Routing, 404 & Sitemap/Robots E2E', () =>
           '<meta name="twitter:description" content="Free tools for images, PDFs, documents and more."',
         );
       }
+      const expectedCanonical = `https://toolspear.online${route.path === '/' ? '/' : route.path}`;
       expect(html, `${route.path} unexpected SVG og image`).not.toContain('og-image.svg');
+      expect(html, `${route.path} leaked vercel preview domain`).not.toContain('.vercel.app');
+      expect(html, `${route.path} missing production canonical`).toContain(
+        `<link rel="canonical" href="${expectedCanonical}" />`,
+      );
+      expect(html, `${route.path} missing production og:url`).toContain(
+        `<meta property="og:url" content="${expectedCanonical}" />`,
+      );
       expect(html, `${route.path} missing og:type`).toContain('<meta property="og:type" content="website"');
-      expect(html, `${route.path} missing png og:image`).toContain('og-image.png"');
+      expect(html, `${route.path} missing production og:image`).toContain(
+        '<meta property="og:image" content="https://toolspear.online/og-image.png" />',
+      );
       expect(html, `${route.path} missing og:image:type`).toContain('<meta property="og:image:type" content="image/png"');
       expect(html, `${route.path} missing og:image:width`).toContain('<meta property="og:image:width" content="1200"');
       expect(html, `${route.path} missing og:image:height`).toContain('<meta property="og:image:height" content="630"');
       expect(html, `${route.path} missing twitter:card`).toContain('<meta name="twitter:card" content="summary_large_image"');
-      expect(html, `${route.path} missing twitter:image`).toContain('<meta name="twitter:image"');
+      expect(html, `${route.path} missing production twitter:image`).toContain(
+        '<meta name="twitter:image" content="https://toolspear.online/og-image.png" />',
+      );
       expect(html, `${route.path} missing robots meta`).toContain('<meta name="robots" content="index, follow"');
 
       // Spot-check tool/category heading in raw prerendered HTML
@@ -125,7 +137,7 @@ test.describe('Technical SEO, Real URL Routing, 404 & Sitemap/Robots E2E', () =>
       seenDescs.add(desc!);
 
       const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
-      expect(canonical).toContain(item.path);
+      expect(canonical).toBe(`https://toolspear.online${item.path}`);
 
       const ogTitle = await page.locator('meta[property="og:title"]').getAttribute('content');
       expect(ogTitle).toBe(title);
@@ -194,8 +206,18 @@ test.describe('Technical SEO, Real URL Routing, 404 & Sitemap/Robots E2E', () =>
     await expect(page.locator('meta[name="twitter:image"]')).toHaveCount(1);
     expect(await page.locator('meta[property="og:title"]').getAttribute('content')).toBe('ToolSpear - Free Online Tools');
     expect(await page.locator('meta[property="og:description"]').getAttribute('content')).toBe('Free tools for images, PDFs, documents and more.');
-    expect(await page.locator('meta[property="og:image"]').getAttribute('content')).toMatch(/^https?:\/\/.+\/og-image\.png$/);
-    expect(await page.locator('meta[name="twitter:image"]').getAttribute('content')).toMatch(/^https?:\/\/.+\/og-image\.png$/);
+    expect(await page.locator('meta[property="og:image"]').getAttribute('content')).toBe(
+      'https://toolspear.online/og-image.png',
+    );
+    expect(await page.locator('meta[name="twitter:image"]').getAttribute('content')).toBe(
+      'https://toolspear.online/og-image.png',
+    );
+    expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toBe(
+      'https://toolspear.online/',
+    );
+    expect(await page.locator('meta[property="og:url"]').getAttribute('content')).toBe(
+      'https://toolspear.online/',
+    );
 
     // 5. Legacy hash redirects cleanly to real URL
     await page.goto('/#tool=pdf-to-image');
@@ -210,17 +232,21 @@ test.describe('Technical SEO, Real URL Routing, 404 & Sitemap/Robots E2E', () =>
     await page.getByRole('button', { name: 'Calculate' }).click();
     await expect(page.getByTestId('percentage-result-value')).toHaveText('30');
 
-    // 7. Verify /sitemap.xml and /robots.txt return 200 with valid content
+    // 7. Verify /sitemap.xml and /robots.txt return 200 with valid content pointing to https://toolspear.online
     const sitemapRes = await request.get('/sitemap.xml');
     expect(sitemapRes.status()).toBe(200);
     const sitemapText = await sitemapRes.text();
     expect(sitemapText).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
+    expect(sitemapText).toContain('<loc>https://toolspear.online/</loc>');
+    expect(sitemapText).toContain('<loc>https://toolspear.online/pdf-merge</loc>');
+    expect(sitemapText).not.toContain('.vercel.app');
 
     const robotsRes = await request.get('/robots.txt');
     expect(robotsRes.status()).toBe(200);
     const robotsText = await robotsRes.text();
     expect(robotsText).toContain('User-agent: *');
     expect(robotsText).toContain('Allow: /');
+    expect(robotsText).toContain('Sitemap: https://toolspear.online/sitemap.xml');
 
     if (testInfo.project.name === 'chromium-mobile') {
       await page.goto('/pdf-merge');

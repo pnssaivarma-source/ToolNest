@@ -4,6 +4,8 @@ export interface ManifestRouteShape {
   changefreq?: string;
 }
 
+export const PRODUCTION_SITE_URL: string;
+export function isVercelPreviewOrigin(raw: unknown): boolean;
 export function normalizeSiteUrl(raw: string): string;
 export function buildSitemapXml(
   routes: ManifestRouteShape[],

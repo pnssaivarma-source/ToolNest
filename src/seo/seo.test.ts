@@ -8,6 +8,8 @@ import {
   buildRobotsTxt,
   buildSitemapXml,
   normalizeSiteUrl,
+  PRODUCTION_SITE_URL,
+  resolveDeploymentSiteUrl,
   validateProductionEnv,
   validateSitemapXml,
 } from '../../scripts/generate-seo-files.mjs';
@@ -16,6 +18,7 @@ import {
   CANONICAL_ROUTES,
   findManifestRoute,
   getCanonicalToolPath,
+  resolveConfiguredOrigin,
   resolveLegacyHashToPath,
 } from './routeCatalog';
 import { resolveRouteMetaForPath } from './routeMetadata';
@@ -241,6 +244,12 @@ describe('SEO Route Catalog, Metadata & Generator', () => {
     expect(indexHtml).not.toContain('og-image.svg');
 
     const doc = new DOMParser().parseFromString(indexHtml, 'text/html');
+    expect(doc.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      'https://toolspear.online/',
+    );
+    expect(doc.head.querySelector('meta[property="og:url"]')?.getAttribute('content')).toBe(
+      'https://toolspear.online/',
+    );
     expect(doc.head.querySelector('meta[property="og:type"]')?.getAttribute('content')).toBe('website');
     expect(doc.head.querySelector('meta[property="og:title"]')?.getAttribute('content')).toBe(
       'ToolSpear - Free Online Tools',
@@ -248,7 +257,9 @@ describe('SEO Route Catalog, Metadata & Generator', () => {
     expect(doc.head.querySelector('meta[property="og:description"]')?.getAttribute('content')).toBe(
       'Free tools for images, PDFs, documents and more.',
     );
-    expect(doc.head.querySelector('meta[property="og:image"]')?.getAttribute('content')).toBe('/og-image.png');
+    expect(doc.head.querySelector('meta[property="og:image"]')?.getAttribute('content')).toBe(
+      'https://toolspear.online/og-image.png',
+    );
     expect(doc.head.querySelector('meta[property="og:image:type"]')?.getAttribute('content')).toBe('image/png');
     expect(doc.head.querySelector('meta[property="og:image:width"]')?.getAttribute('content')).toBe('1200');
     expect(doc.head.querySelector('meta[property="og:image:height"]')?.getAttribute('content')).toBe('630');
@@ -262,7 +273,7 @@ describe('SEO Route Catalog, Metadata & Generator', () => {
       'Free tools for images, PDFs, documents and more.',
     );
     expect(doc.head.querySelector('meta[name="twitter:image"]')?.getAttribute('content')).toBe(
-      '/og-image.png',
+      'https://toolspear.online/og-image.png',
     );
     expect(doc.head.querySelectorAll('meta[property="og:image"]')).toHaveLength(1);
     expect(doc.head.querySelectorAll('meta[name="twitter:image"]')).toHaveLength(1);
@@ -280,7 +291,14 @@ describe('SEO Route Catalog, Metadata & Generator', () => {
       }),
     );
 
-    const expectedOrigin = window.location.origin;
+    const expectedOrigin = resolveConfiguredOrigin();
+    expect(expectedOrigin).toBe('https://toolspear.online');
+    expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      'https://toolspear.online/',
+    );
+    expect(document.head.querySelector('meta[property="og:url"]')?.getAttribute('content')).toBe(
+      'https://toolspear.online/',
+    );
     expect(document.head.querySelector('meta[property="og:title"]')?.getAttribute('content')).toBe(
       'ToolSpear - Free Online Tools',
     );
@@ -323,6 +341,12 @@ describe('SEO Route Catalog, Metadata & Generator', () => {
     expect(document.head.querySelector('meta[property="og:title"]')?.getAttribute('content')).toBe(
       pdfMeta.title,
     );
+    expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      'https://toolspear.online/pdf-merge',
+    );
+    expect(document.head.querySelector('meta[property="og:url"]')?.getAttribute('content')).toBe(
+      'https://toolspear.online/pdf-merge',
+    );
 
     // Non-indexable 404 routes must remove canonical and og:url tags
     rerender(
@@ -338,6 +362,31 @@ describe('SEO Route Catalog, Metadata & Generator', () => {
     expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe(
       'noindex, nofollow',
     );
+  });
+
+  it('defaults deployment origin to https://toolspear.online and never emits .vercel.app preview URLs as canonical', () => {
+    expect(PRODUCTION_SITE_URL).toBe('https://toolspear.online');
+    expect(resolveDeploymentSiteUrl({})).toBe('https://toolspear.online');
+    expect(
+      resolveDeploymentSiteUrl({
+        VERCEL_ENV: 'production',
+        VERCEL_PROJECT_PRODUCTION_URL: 'toolnest-gray-two.vercel.app',
+      }),
+    ).toBe('https://toolspear.online');
+    expect(
+      resolveDeploymentSiteUrl({
+        SITE_URL: 'https://toolnest-gray-two.vercel.app/',
+        VITE_SITE_URL: 'https://toolnest-gray-two.vercel.app/',
+      }),
+    ).toBe('https://toolspear.online');
+
+    const vercelPreviewRejected = validateProductionEnv({
+      SITE_URL: 'https://toolnest-gray-two.vercel.app/',
+      VITE_SITE_URL: 'https://toolnest-gray-two.vercel.app/',
+      VITE_CONTACT_EMAIL: 'support@toolspear.online',
+    });
+    expect(vercelPreviewRejected.ok).toBe(false);
+    expect(vercelPreviewRejected.errors.some((e) => e.includes('.vercel.app'))).toBe(true);
   });
 
   it('validates required production environment variables without inventing defaults', () => {

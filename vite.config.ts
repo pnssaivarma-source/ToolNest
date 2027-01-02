@@ -142,7 +142,7 @@ export default defineConfig(({ mode, isSsrBuild }) => {
 
   return {
     plugins: [react(), staticPrerender404Plugin(securityHeaders)],
-    ...(configuredSiteUrl && !env.VITE_SITE_URL
+    ...(configuredSiteUrl
       ? {
           define: {
             'import.meta.env.VITE_SITE_URL': JSON.stringify(configuredSiteUrl),
